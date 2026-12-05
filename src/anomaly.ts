@@ -400,11 +400,17 @@ export function detectSpike(
   const log = ctx?.statusLog ?? [];
   let j = 0;
   let st: AgentStatus | undefined;
-  const thinking = tokens.map((s) => {
+  const status = tokens.map((s) => {
     while (j < log.length && log[j].t <= s.t) st = log[j++].status;
-    return st === 'thinking';
+    return st;
   });
+  const thinking = status.map((x) => x === 'thinking');
   const thinkingNow = st === 'thinking';
+  // Silence while the agent waits on a tool or thinks between calls is part of
+  // how it works, not a pause in producing: a tool-heavy agent spends most of
+  // its time there, and counting it would hide a loop that runs away.
+  const between = (i: number) =>
+    tokens[i].v <= idleCutoff && (status[i] === 'waiting' || (thinking[i] && !thinkingNow));
   let peakNorm: number;
   if (episode?.baseline !== undefined) {
     // An open episode keeps the baseline it opened against, so a sustained
@@ -418,7 +424,7 @@ export function detectSpike(
     let firstT = Infinity;
     let lastT = -Infinity;
     tokens.forEach((s, i) => {
-      if (s.t < baseStart || s.t >= baseEnd) return;
+      if (s.t < baseStart || s.t >= baseEnd || between(i)) return;
       total++;
       if (s.v > idleCutoff && !(thinking[i] && !thinkingNow)) {
         baseline.push(s.v);

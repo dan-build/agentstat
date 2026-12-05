@@ -23,7 +23,7 @@ on you, and for Claude Code and Codex, what the day has cost so far.
 <img src="https://raw.githubusercontent.com/dan-build/agentstat/main/docs/app.png" alt="AgentStat on a Mac with demo sessions from Claude Code, Codex, Cursor and Gemini CLI in one window. The menu bar says “1 needs you” and a notification says “web · needs you: needs your permission for shell”." width="100%">
 
 ```bash
-curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.5.0/install.sh | sh -s -- --app
+curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.5.1/install.sh | sh -s -- --app
 agentstat connect claude   # or codex, cursor, gemini
 ```
 
@@ -758,7 +758,7 @@ commit in this repository and signs a record of where every file came from.
 Check a download against it, and against the release's checksums:
 
 ```bash
-gh attestation verify AgentStat-0.5.0-macos-universal.dmg --repo dan-build/agentstat
+gh attestation verify AgentStat-0.5.1-macos-universal.dmg --repo dan-build/agentstat
 grep macos-universal.dmg SHA256SUMS | shasum -a 256 -c
 ```
 

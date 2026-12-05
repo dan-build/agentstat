@@ -321,17 +321,23 @@ pub fn detect_spike(
     // still thinking, its peak is judged against all its output.
     let mut j = 0;
     let mut st: Option<Status> = None;
-    let thinking: Vec<bool> = tokens
+    let status: Vec<Option<Status>> = tokens
         .iter()
         .map(|s| {
             while j < ctx.status_log.len() && ctx.status_log[j].t <= s.t {
                 st = Some(ctx.status_log[j].status);
                 j += 1;
             }
-            st == Some(Status::Thinking)
+            st
         })
         .collect();
+    let thinking: Vec<bool> = status.iter().map(|x| *x == Some(Status::Thinking)).collect();
     let thinking_now = st == Some(Status::Thinking);
+    // Silence while the agent waits on a tool or thinks between calls is part of
+    // how it works, not a pause in producing: a tool-heavy agent spends most of
+    // its time there, and counting it would hide a loop that runs away.
+    let between =
+        |i: usize| tokens[i].v <= idle_cutoff && (status[i] == Some(Status::Waiting) || (thinking[i] && !thinking_now));
     let peak = match episode.and_then(|e| e.baseline) {
         Some(b) => b,
         None => {
@@ -342,7 +348,7 @@ pub fn detect_spike(
             let mut first_t = f64::INFINITY;
             let mut last_t = f64::NEG_INFINITY;
             for (i, s) in tokens.iter().enumerate() {
-                if s.t < base_start || s.t >= base_end {
+                if s.t < base_start || s.t >= base_end || between(i) {
                     continue;
                 }
                 total += 1.0;

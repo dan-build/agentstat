@@ -2,6 +2,18 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
+## [0.9.1] — 2026-12-04
+
+### Fixed
+
+- **A runaway in a tool-heavy agent is caught.** An agent that works in a loop
+  (a model call, a tool, a pause to think, the next call) spends most of its
+  time silent between calls, and that silence kept its usual output from ever
+  counting as a norm, so a loop whose output jumped 4× raised nothing. Quiet
+  time spent on a tool or thinking between calls no longer counts as a pause;
+  silence while the agent says it's working still does. Desktop 0.5.1 has the
+  same fix.
+
 ## [0.9.0] — 2026-11-29
 
 ### Added
