@@ -2,6 +2,18 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
+## [0.9.2] — 2026-12-05
+
+### Fixed
+
+- **A looping Claude Code session is caught as a runaway.** 0.9.1 covered an
+  agent that pauses for tools and thinking, but Claude Code's telemetry reports
+  each model call's output as one block, leaving gaps between blocks while the
+  agent is active, and those gaps still counted as pauses. A gap within the
+  agent's usual time between outputs no longer does; a silence longer than
+  usual still does. In a demo loop with 4× the output, a critical alert now
+  comes about 8 seconds in. Desktop 0.5.2 has the same fix.
+
 ## [0.9.1] — 2026-12-04
 
 ### Fixed

@@ -56,3 +56,34 @@ fn a_looping_tool_heavy_agent_with_4x_output_is_a_runaway() {
     }
     assert!(!runaways(&after).is_empty(), "the 4x loop should raise a runaway within 30 s");
 }
+
+/// The pattern Claude Code's telemetry gives: one block per model call, about
+/// a second each, with the agent active in between; a Read every 4 s. Then it
+/// loops on one file, an Edit every second and ~4x the output.
+#[test]
+fn output_reported_in_one_second_blocks_still_raises_a_runaway() {
+    let cfg = AnomalyConfig::default();
+    let mut store = Store::new(vec![], StoreOptions { window_seconds: None, max_history_points: 10_000 }, 0.0);
+    store.ensure("a", 0.0, 0.0);
+    store.push("a", &Event::Start { time: Some(0.0) }, 0.0);
+    let (mut before, mut after) = (Vec::new(), Vec::new());
+    for s in 0..90u32 {
+        let t = 1_000.0 + s as f64 * 1_000.0;
+        let looping = s >= 60;
+        let n = if looping { 170.0 + (s % 5) as f64 * 10.0 } else { 38.0 + (s % 5) as f64 * 3.0 };
+        let out = if looping { &mut after } else { &mut before };
+        store.push("a", &Event::Tokens { count: Some(n), total: None, since: Some(t - 1_000.0), time: Some(t) }, t);
+        if looping {
+            store.push("a", &Event::ToolStart { name: Some("Edit".into()), time: Some(t + 20.0) }, t + 20.0);
+            store.push("a", &Event::ToolEnd { name: Some("Edit".into()), error: None, time: Some(t + 40.0) }, t + 40.0);
+        } else if s % 4 == 0 {
+            store.push("a", &Event::ToolStart { name: Some("Read".into()), time: Some(t + 20.0) }, t + 20.0);
+        } else if s % 4 == 1 {
+            store.push("a", &Event::ToolEnd { name: Some("Read".into()), error: None, time: Some(t + 20.0) }, t + 20.0);
+        }
+        out.extend(store.health_tick(t + 250.0, true, &cfg));
+        out.extend(store.health_tick(t + 750.0, true, &cfg));
+    }
+    assert!(runaways(&before).is_empty(), "no runaway while normal: {:?}", runaways(&before));
+    assert!(!runaways(&after).is_empty(), "the 4x loop should raise a runaway");
+}

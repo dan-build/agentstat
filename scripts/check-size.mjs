@@ -29,9 +29,12 @@ import { build } from 'esbuild';
 // → +0.6 KB all exports / +0.3 KB chart-only (0.8.0): attention (an agent
 // that needs you, `onAttention`, "Needs you" in the badge and roster) and
 // cost (`cost` events, `costUsd`, the roster's Cost column).
+// → +100 B chart-only and detectors alone (0.9.2): the spike detector tells a
+// pause from the gaps between output reported in blocks or around tools, so a
+// looping Claude Code session is caught as a runaway.
 const BUDGETS = { 'dist/index.js': 27_000, 'dist/index.cjs': 27_400 };
 // The standalone detectors (detectAnomalies) on their own.
-const TREESHAKE_BUDGET = 2_500;
+const TREESHAKE_BUDGET = 2_600; // +100 B in 0.9.2, see BUDGETS
 
 let failed = false;
 const report = (ok, msg) => {
@@ -85,7 +88,7 @@ const entry = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 
 // What an app that renders the chart from a stream ships: the other exports
 // (telemetry hook and components) must tree-shake away.
-const CHART_ONLY_BUDGET = 23_600; // +200 B in 0.7.2, +400 B in 0.8.0, see BUDGETS
+const CHART_ONLY_BUDGET = 23_700; // +200 B in 0.7.2, +400 B in 0.8.0, +100 B in 0.9.2, see BUDGETS
 {
   const out = await build({
     stdin: { contents: `export { AgentStat, useAgentStream } from ${JSON.stringify(entry)};`, resolveDir: '.' },
