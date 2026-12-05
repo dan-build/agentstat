@@ -409,8 +409,22 @@ export function detectSpike(
   // Silence while the agent waits on a tool or thinks between calls is part of
   // how it works, not a pause in producing: a tool-heavy agent spends most of
   // its time there, and counting it would hide a loop that runs away.
+  // Output reported in blocks (one per model call) leaves zero samples between
+  // blocks. A zero within the agent's usual gap between outputs is that space,
+  // not a pause; only a silence longer than usual counts as one.
+  const producing = tokens.map((s, i) => s.v > idleCutoff && !(thinking[i] && !thinkingNow));
+  const gaps: number[] = [];
+  let lastOut = NaN;
+  tokens.forEach((s, i) => {
+    if (!producing[i]) return;
+    if (s.t > lastOut) gaps.push(s.t - lastOut);
+    lastOut = s.t;
+  });
+  const usualGap = quantile(gaps.slice(-20), 0.5);
+  lastOut = -Infinity;
+  const inGap = tokens.map((s, i) => (producing[i] ? ((lastOut = s.t), false) : s.t - lastOut <= 1.5 * usualGap));
   const between = (i: number) =>
-    tokens[i].v <= idleCutoff && (status[i] === 'waiting' || (thinking[i] && !thinkingNow));
+    tokens[i].v <= idleCutoff && (status[i] === 'waiting' || (thinking[i] && !thinkingNow) || inGap[i]);
   let peakNorm: number;
   if (episode?.baseline !== undefined) {
     // An open episode keeps the baseline it opened against, so a sustained

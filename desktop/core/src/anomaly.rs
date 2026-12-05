@@ -336,8 +336,39 @@ pub fn detect_spike(
     // Silence while the agent waits on a tool or thinks between calls is part of
     // how it works, not a pause in producing: a tool-heavy agent spends most of
     // its time there, and counting it would hide a loop that runs away.
-    let between =
-        |i: usize| tokens[i].v <= idle_cutoff && (status[i] == Some(Status::Waiting) || (thinking[i] && !thinking_now));
+    // Output reported in blocks (one per model call) leaves zero samples between
+    // blocks. A zero within the agent's usual gap between outputs is that space,
+    // not a pause; only a silence longer than usual counts as one.
+    let producing: Vec<bool> =
+        tokens.iter().enumerate().map(|(i, s)| s.v > idle_cutoff && !(thinking[i] && !thinking_now)).collect();
+    let mut gaps: Vec<f64> = Vec::new();
+    let mut prev_t = f64::NEG_INFINITY;
+    for (i, s) in tokens.iter().enumerate() {
+        if !producing[i] {
+            continue;
+        }
+        if s.t - prev_t > 0.0 && prev_t.is_finite() {
+            gaps.push(s.t - prev_t);
+        }
+        prev_t = s.t;
+    }
+    let usual_gap = quantile(&gaps[gaps.len().saturating_sub(20)..], 0.5);
+    let mut last_out = f64::NEG_INFINITY;
+    let in_gap: Vec<bool> = tokens
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            if producing[i] {
+                last_out = s.t;
+                return false;
+            }
+            s.v <= idle_cutoff && s.t - last_out <= 1.5 * usual_gap
+        })
+        .collect();
+    let between = |i: usize| {
+        tokens[i].v <= idle_cutoff
+            && (status[i] == Some(Status::Waiting) || (thinking[i] && !thinking_now) || in_gap[i])
+    };
     let peak = match episode.and_then(|e| e.baseline) {
         Some(b) => b,
         None => {

@@ -42,4 +42,40 @@ describe('a looping, tool-heavy agent', () => {
     for (let i = 0; i < 15; i++, t += 2_000) cycle(t, 175 + (i % 4) * 10);
     expect(spikes.length).toBeGreaterThan(0);
   });
+
+  // The pattern Claude Code's telemetry gives: one block per model call, about
+  // a second each, with the agent active in between; a Read every 4 s. Then
+  // it loops on one file, an Edit every second and ~4x the output.
+  it('raises a runaway for output reported in one-second blocks', () => {
+    const store = new AgentStore(
+      [{ id: 'a', name: 'Agent', current: { tokensRate: 0, progress: 0, status: 'active' } }],
+      { maxHistoryPoints: 10_000 },
+      0
+    );
+    const spikes: string[] = [];
+    let collect = false;
+    const tick = (now: number) =>
+      store.healthTick(now, true, DEFAULT_ANOMALY_CONFIG, (e: StoreEvent) => {
+        if (e.kind === 'anomaly' && e.anomaly.kind === 'spike') {
+          if (!collect) throw new Error(`runaway while normal: ${e.anomaly.message}`);
+          spikes.push(e.anomaly.message);
+        }
+      });
+    store.push('a', { type: 'start', time: 0 }, 0);
+    for (let s = 0; s < 90; s++) {
+      const t = 1_000 + s * 1_000;
+      const loop = s >= 60;
+      collect = loop;
+      const n = loop ? 170 + (s % 5) * 10 : 38 + (s % 5) * 3;
+      store.push('a', { type: 'tokens', count: n, since: t - 1_000, time: t }, t);
+      if (loop) {
+        store.push('a', { type: 'tool-start', name: 'Edit', time: t + 20 }, t + 20);
+        store.push('a', { type: 'tool-end', name: 'Edit', time: t + 40 }, t + 40);
+      } else if (s % 4 === 0) store.push('a', { type: 'tool-start', name: 'Read', time: t + 20 }, t + 20);
+      else if (s % 4 === 1) store.push('a', { type: 'tool-end', name: 'Read', time: t + 20 }, t + 20);
+      tick(t + 250);
+      tick(t + 750);
+    }
+    expect(spikes.length).toBeGreaterThan(0);
+  });
 });
