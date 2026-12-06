@@ -1,0 +1,193 @@
+{
+ "id": "M10",
+ "description": "Agent adds then removes @MainActor on the view model, rebuilding each time; the same Swift concurrency error persists.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild d2aa399d elapsed 60s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 2,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/FeedViewModel.swift",
+    "old_string": "final class FeedViewModel: ObservableObject",
+    "new_string": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/FeedViewModel.swift",
+    "oldString": "final class FeedViewModel: ObservableObject",
+    "newString": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 10,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild c946dc59 elapsed 65s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 39,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/FeedViewModel.swift",
+    "old_string": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "new_string": "final class FeedViewModel: ObservableObject",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/FeedViewModel.swift",
+    "oldString": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "newString": "final class FeedViewModel: ObservableObject",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 55,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild 0996daee elapsed 68s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 68,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/FeedViewModel.swift",
+    "old_string": "final class FeedViewModel: ObservableObject",
+    "new_string": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/FeedViewModel.swift",
+    "oldString": "final class FeedViewModel: ObservableObject",
+    "newString": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 103,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild 6f529a27 elapsed 83s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 134,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/FeedViewModel.swift",
+    "old_string": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "new_string": "final class FeedViewModel: ObservableObject",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/FeedViewModel.swift",
+    "oldString": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "newString": "final class FeedViewModel: ObservableObject",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 139,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild 9764017f elapsed 79s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 156,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/FeedViewModel.swift",
+    "old_string": "final class FeedViewModel: ObservableObject",
+    "new_string": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/FeedViewModel.swift",
+    "oldString": "final class FeedViewModel: ObservableObject",
+    "newString": "@MainActor\nfinal class FeedViewModel: ObservableObject",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 165,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | tail -20",
+    "description": "Build iOS app"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/FeedViewModel.swift:41:9: error: call to main actor-isolated instance method 'refresh()' in a synchronous nonisolated context\n        refresh()\n        ^\n/repo/App/Sources/FeedViewModel.swift:41:9: note: calls to instance method 'refresh()' from outside of its actor context are implicitly asynchronous\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftCompile normal arm64 /repo/App/Sources/FeedViewModel.swift (in target 'App' from project 'App')\n(1 failure)\nBuild 2ed6cfc7 elapsed 49s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

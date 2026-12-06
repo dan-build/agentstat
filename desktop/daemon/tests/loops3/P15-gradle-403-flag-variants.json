@@ -1,0 +1,128 @@
+{
+ "id": "P15",
+ "description": "Same dependency 403 on every gradle invocation; only flags change (stacktrace, info, refresh, offline), daemon pid and duration noise differ. No edits.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug ",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 34s\nDaemon pid 3963\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 46,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --stacktrace",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 44s\nDaemon pid 40642\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 143,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --info",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 19s\nDaemon pid 15665\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 238,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --refresh-dependencies",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 30s\nDaemon pid 37131\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 281,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --no-daemon",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 42s\nDaemon pid 15537\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 372,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --stacktrace --refresh-dependencies",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 16s\nDaemon pid 36356\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 428,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --offline",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 27s\nDaemon pid 45235\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 474,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew assembleDebug --no-build-cache --info",
+    "description": "Assemble debug APK"
+   },
+   "result": {
+    "stdout": "Starting a Gradle Daemon (subsequent builds will be faster)\n> Task :app:processDebugManifest\n> Task :app:mergeDebugResources\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkDebugAarMetadata'.\n> Could not resolve androidx.core:core-ktx:1.13.0.\n   > Could not GET 'https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.0/core-ktx-1.13.0.pom'. Received status code 403 from server\n\nBUILD FAILED in 42s\nDaemon pid 12553\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

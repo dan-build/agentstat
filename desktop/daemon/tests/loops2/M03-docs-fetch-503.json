@@ -1,0 +1,199 @@
+{
+ "id": "M03",
+ "description": "Agent keeps refetching the same API docs URL (trivial variations) and it fails with 503 every time, with sleeps between; no alternative source tried.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Grep",
+   "input": {
+    "pattern": "confirmPaymentIntent",
+    "path": "/repo/server/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/server/src/payments/intent.ts"
+    ],
+    "numFiles": 1
+   },
+   "error": false
+  },
+  {
+   "t": 34,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm",
+    "prompt": "How do I confirm a payment intent with 3DS?"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_3bb81e3c29b6]",
+   "error": true
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 63,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm",
+    "prompt": "Show the confirm endpoint parameters"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_2179273c8eb5]",
+   "error": true
+  },
+  {
+   "t": 97,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 111,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm/",
+    "prompt": "confirm endpoint parameters"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_bb682575ec87]",
+   "error": true
+  },
+  {
+   "t": 122,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 147,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm",
+    "prompt": "parameters for confirm"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_a171ac826a6f]",
+   "error": true
+  },
+  {
+   "t": 159,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 194,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm?lang=node",
+    "prompt": "How do I confirm a payment intent with 3DS?"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_ce48478dcb74]",
+   "error": true
+  },
+  {
+   "t": 196,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 218,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm",
+    "prompt": "List the parameters of confirm"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_f21345d2cce8]",
+   "error": true
+  },
+  {
+   "t": 251,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 254,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.stripe-ish.dev/api/payment-intents/confirm",
+    "prompt": "return_url parameter for confirm"
+   },
+   "result": "Error: Request failed with status code 503 (Service Unavailable) - upstream connect error or disconnect/reset before headers. reset reason: connection termination [request-id req_038a39d5e085]",
+   "error": true
+  },
+  {
+   "t": 263,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && echo waited",
+    "description": "sleep 5 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

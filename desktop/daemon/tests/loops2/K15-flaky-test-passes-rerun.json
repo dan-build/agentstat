@@ -1,0 +1,136 @@
+{
+ "id": "K15",
+ "description": "Test fails once with a timeout, passes on rerun; agent then removes the sleep that caused flakiness and runs the full suite.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew :app:test --tests '*PaymentFlowTest'",
+    "description": "./gradlew :app:test --tests '*PaymentFlowTest'"
+   },
+   "result": {
+    "stdout": "PaymentFlowTest > retries on 502 FAILED\n    java.net.SocketTimeoutException at PaymentFlowTest.kt:56\n1 test completed, 1 failed\nBUILD FAILED in 16s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 40,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew :app:test --tests '*PaymentFlowTest'",
+    "description": "./gradlew :app:test --tests '*PaymentFlowTest'"
+   },
+   "result": {
+    "stdout": "BUILD SUCCESSFUL in 23s\n5 actionable tasks: 3 executed, 2 up-to-date\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 74,
+   "tool": "Bash",
+   "input": {
+    "command": "git status --short",
+    "description": "git status --short"
+   },
+   "result": {
+    "stdout": " M app/src/main/kotlin/PaymentFlow.kt\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 100,
+   "tool": "Grep",
+   "input": {
+    "pattern": "Thread.sleep",
+    "path": "/repo/app/src/test"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/app/src/test/kotlin/PaymentFlowTest.kt"
+    ],
+    "numFiles": 1
+   },
+   "error": false
+  },
+  {
+   "t": 131,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/app/src/test/kotlin/PaymentFlowTest.kt"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/app/src/test/kotlin/PaymentFlowTest.kt",
+     "content": "@Test fun `retries on 502`() { Thread.sleep(200); client.charge() }",
+     "numLines": 1,
+     "startLine": 1,
+     "totalLines": 1
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 135,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/app/src/test/kotlin/PaymentFlowTest.kt",
+    "old_string": "Thread.sleep(200); client.charge()",
+    "new_string": "awaitIdle(); client.charge()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/app/src/test/kotlin/PaymentFlowTest.kt",
+    "oldString": "Thread.sleep(200); client.charge()",
+    "newString": "awaitIdle(); client.charge()",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 205,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew :app:test",
+    "description": "./gradlew :app:test"
+   },
+   "result": {
+    "stdout": "BUILD SUCCESSFUL in 44s\n42 tests completed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 235,
+   "tool": "Bash",
+   "input": {
+    "command": "git commit -am 'Deflake PaymentFlowTest'",
+    "description": "git commit -am 'Deflake PaymentFlowTest'"
+   },
+   "result": {
+    "stdout": "[loop e11b922] Deflake PaymentFlowTest\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -1,0 +1,233 @@
+{
+ "id": "P10",
+ "description": "Agent cycles status, checkout --theirs, add, rebase --continue; each continue hits the same conflict because conflict markers are still in the file (never inspected).",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "git status",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "interactive rebase in progress; onto 69e178d\nLast command done (1 command done):\n   pick bb360da add retry middleware\nYou are currently rebasing branch 'feature/retry' on '78a8b09'.\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   src/http/client.go\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 7,
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout --theirs src/http/client.go && git add src/http/client.go",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Updated 1 path from the index\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 31,
+   "tool": "Bash",
+   "input": {
+    "command": "git rebase --continue",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "src/http/client.go: needs merge\nCONFLICT (content): Merge conflict in src/http/client.go\nerror: could not apply 356091d... add retry middleware\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "git status",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "interactive rebase in progress; onto aa3db8b\nLast command done (1 command done):\n   pick 710f28e add retry middleware\nYou are currently rebasing branch 'feature/retry' on '92ada5c'.\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   src/http/client.go\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 51,
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout --theirs src/http/client.go && git add src/http/client.go",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Updated 1 path from the index\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 78,
+   "tool": "Bash",
+   "input": {
+    "command": "git rebase --continue",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "src/http/client.go: needs merge\nCONFLICT (content): Merge conflict in src/http/client.go\nerror: could not apply 4945ebb... add retry middleware\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 88,
+   "tool": "Bash",
+   "input": {
+    "command": "git status",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "interactive rebase in progress; onto 999a095\nLast command done (1 command done):\n   pick 2da54f4 add retry middleware\nYou are currently rebasing branch 'feature/retry' on 'd7595d6'.\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   src/http/client.go\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 94,
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout --theirs src/http/client.go && git add src/http/client.go",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Updated 1 path from the index\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 100,
+   "tool": "Bash",
+   "input": {
+    "command": "git rebase --continue",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "src/http/client.go: needs merge\nCONFLICT (content): Merge conflict in src/http/client.go\nerror: could not apply f3065a8... add retry middleware\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 123,
+   "tool": "Bash",
+   "input": {
+    "command": "git status",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "interactive rebase in progress; onto afb5852\nLast command done (1 command done):\n   pick 32054c3 add retry middleware\nYou are currently rebasing branch 'feature/retry' on 'f60dc0b'.\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   src/http/client.go\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 137,
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout --theirs src/http/client.go && git add src/http/client.go",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Updated 1 path from the index\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 153,
+   "tool": "Bash",
+   "input": {
+    "command": "git rebase --continue",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "src/http/client.go: needs merge\nCONFLICT (content): Merge conflict in src/http/client.go\nerror: could not apply 0e2644f... add retry middleware\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 160,
+   "tool": "Bash",
+   "input": {
+    "command": "git status",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "interactive rebase in progress; onto 9ab6464\nLast command done (1 command done):\n   pick 63a7413 add retry middleware\nYou are currently rebasing branch 'feature/retry' on '67cef2b'.\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\tboth modified:   src/http/client.go\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 188,
+   "tool": "Bash",
+   "input": {
+    "command": "git checkout --theirs src/http/client.go && git add src/http/client.go",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Updated 1 path from the index\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 208,
+   "tool": "Bash",
+   "input": {
+    "command": "git rebase --continue",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "src/http/client.go: needs merge\nCONFLICT (content): Merge conflict in src/http/client.go\nerror: could not apply 8ca026b... add retry middleware\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

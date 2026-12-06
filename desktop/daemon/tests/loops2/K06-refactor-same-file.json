@@ -1,0 +1,204 @@
+{
+ "id": "K06",
+ "description": "One file edited many times in a staged refactor, with different content each time and checks in between.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/src/store.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/src/store.ts",
+     "content": "export function getState() { return state; }\nexport function setState(s) { state = s; }",
+     "numLines": 2,
+     "startLine": 1,
+     "totalLines": 2
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 16,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "export function getState() { return state; }",
+    "new_string": "// step1: rename getState to selectState\nfunction part0() { return 0; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "export function getState() { return state; }",
+    "newString": "// step1: rename getState to selectState\nfunction part0() { return 0; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 24,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step1",
+    "new_string": "// step2: extract reducer\nfunction part1() { return 1; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step1",
+    "newString": "// step2: extract reducer\nfunction part1() { return 1; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 48,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit && npx vitest run src/store",
+    "description": "npx tsc --noEmit && npx vitest run src/store"
+   },
+   "result": {
+    "stdout": "Test Files  1 passed (1)\n      Tests  8 passed (8)\n   Duration  1116ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step2",
+    "new_string": "// step3: add types to setState\nfunction part2() { return 2; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step2",
+    "newString": "// step3: add types to setState\nfunction part2() { return 2; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 82,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step3",
+    "new_string": "// step4: replace global with class field\nfunction part3() { return 3; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step3",
+    "newString": "// step4: replace global with class field\nfunction part3() { return 3; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 101,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit && npx vitest run src/store",
+    "description": "npx tsc --noEmit && npx vitest run src/store"
+   },
+   "result": {
+    "stdout": "Test Files  1 passed (1)\n      Tests  8 passed (8)\n   Duration  2144ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 117,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step4",
+    "new_string": "// step5: add subscribe()\nfunction part4() { return 4; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step4",
+    "newString": "// step5: add subscribe()\nfunction part4() { return 4; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 146,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step5",
+    "new_string": "// step6: move persist to separate fn\nfunction part5() { return 5; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step5",
+    "newString": "// step6: move persist to separate fn\nfunction part5() { return 5; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 149,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit && npx vitest run src/store",
+    "description": "npx tsc --noEmit && npx vitest run src/store"
+   },
+   "result": {
+    "stdout": "Test Files  1 passed (1)\n      Tests  8 passed (8)\n   Duration  1787ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 168,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/store.ts",
+    "old_string": "// step6",
+    "new_string": "// step7: add unit hooks\nfunction part6() { return 6; }",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/store.ts",
+    "oldString": "// step6",
+    "newString": "// step7: add unit hooks\nfunction part6() { return 6; }",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  }
+ ]
+}

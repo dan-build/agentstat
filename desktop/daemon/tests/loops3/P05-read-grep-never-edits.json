@@ -1,0 +1,332 @@
+{
+ "id": "P05",
+ "description": "Agent greps for token-expiry terms and reads auth files over and over across ~17 calls, revisiting the same files without ever editing or running anything.",
+ "loop": true,
+ "alert_by": 13,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Grep",
+   "input": {
+    "pattern": "refreshToken",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/auth/session.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/auth/session.ts",
+     "content": "// src/auth/session.ts\nexport const x = 0;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 13,
+   "tool": "Grep",
+   "input": {
+    "pattern": "refresh_token",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts"
+    ],
+    "numFiles": 3
+   },
+   "error": false
+  },
+  {
+   "t": 19,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/auth/token.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/auth/token.ts",
+     "content": "// src/auth/token.ts\nexport const x = 1;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Grep",
+   "input": {
+    "pattern": "expiresAt",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts",
+     "src/routes/login.ts"
+    ],
+    "numFiles": 4
+   },
+   "error": false
+  },
+  {
+   "t": 49,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/middleware/guard.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/middleware/guard.ts",
+     "content": "// src/middleware/guard.ts\nexport const x = 2;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 61,
+   "tool": "Grep",
+   "input": {
+    "pattern": "session.expires",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts",
+     "src/routes/login.ts",
+     "src/db/users.ts"
+    ],
+    "numFiles": 5
+   },
+   "error": false
+  },
+  {
+   "t": 66,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/routes/login.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/routes/login.ts",
+     "content": "// src/routes/login.ts\nexport const x = 3;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 87,
+   "tool": "Grep",
+   "input": {
+    "pattern": "tokenExpiry",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 95,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/db/users.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/db/users.ts",
+     "content": "// src/db/users.ts\nexport const x = 4;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 103,
+   "tool": "Glob",
+   "input": {
+    "pattern": "src/**/*.test.ts"
+   },
+   "result": {
+    "filenames": [
+     "src/auth/session.test.ts",
+     "src/auth/token.test.ts"
+    ],
+    "durationMs": 16,
+    "numFiles": 2,
+    "truncated": false
+   },
+   "error": false
+  },
+  {
+   "t": 119,
+   "tool": "Grep",
+   "input": {
+    "pattern": "isExpired",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts"
+    ],
+    "numFiles": 3
+   },
+   "error": false
+  },
+  {
+   "t": 125,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/auth/session.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/auth/session.ts",
+     "content": "// src/auth/session.ts\nexport const x = 5;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 145,
+   "tool": "Grep",
+   "input": {
+    "pattern": "maxAge",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts",
+     "src/routes/login.ts"
+    ],
+    "numFiles": 4
+   },
+   "error": false
+  },
+  {
+   "t": 149,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/auth/token.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/auth/token.ts",
+     "content": "// src/auth/token.ts\nexport const x = 6;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 158,
+   "tool": "Bash",
+   "input": {
+    "command": "git log --oneline -8 -- src/auth",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "945ebb9 tweak session ttl\n99a0952 add refresh flow\nda54f4d login route\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 182,
+   "tool": "Grep",
+   "input": {
+    "pattern": "refreshToken",
+    "path": "/home/dev/webapp/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "src/auth/session.ts",
+     "src/auth/token.ts",
+     "src/middleware/guard.ts",
+     "src/routes/login.ts",
+     "src/db/users.ts"
+    ],
+    "numFiles": 5
+   },
+   "error": false
+  },
+  {
+   "t": 186,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/webapp/src/middleware/guard.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/webapp/src/middleware/guard.ts",
+     "content": "// src/middleware/guard.ts\nexport const x = 7;\nline 0\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39",
+     "numLines": 42,
+     "startLine": 1,
+     "totalLines": 42
+    }
+   },
+   "error": false
+  }
+ ]
+}

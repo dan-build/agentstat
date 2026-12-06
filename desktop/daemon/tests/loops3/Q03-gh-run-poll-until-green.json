@@ -1,0 +1,158 @@
+{
+ "id": "Q03",
+ "description": "Repeated gh run view calls without sleep (the calls themselves are 30 s apart) while CI progresses from queued to completed; job markers advance each time.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "git push -u origin fix/cache-key",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "To github.com:acme/app.git\n * [new branch]      fix/cache-key -> fix/cache-key\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 10,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run list --branch fix/cache-key --limit 1",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\tfix cache key\tCI\tfix/cache-key\tpush\t8868703841\t6s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 47,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "queued\n* lint\n- unit\n- integration\n- build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 91,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\n* lint\n- unit\n- integration\n- build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 121,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\n\u2713 lint\n* unit\n- integration\n- build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 165,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\n\u2713 lint\n\u2713 unit\n* integration\n- build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 203,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\n\u2713 lint\n\u2713 unit\n* integration\n- build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 239,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "in_progress\n\u2713 lint\n\u2713 unit\n\u2713 integration\n* build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 264,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --json status,conclusion,jobs -q '.status'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "completed\n\u2713 lint\n\u2713 unit\n\u2713 integration\n\u2713 build\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 267,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run view --log-failed | head -0; gh run view",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "\u2713 main CI \u00b7 8725733721\nJOBS\n\u2713 lint in 22s\n\u2713 unit in 1m4s\n\u2713 integration in 3m10s\n\u2713 build in 48s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -107,6 +107,8 @@ pub enum Reason {
     Runaway,
     /// The day's cost or output tokens reached a share of the budget.
     Budget,
+    /// Repeating itself with nothing to show for it (see [`crate::loops`]).
+    Looping,
 }
 
 /// Sessions tracked at once; records for more are ignored (a local process
@@ -124,6 +126,8 @@ pub const GEMINI_QUIET_MS: f64 = 30_000.0;
 
 #[derive(Default)]
 struct Session {
+    /// Recent tool calls, for loops.
+    loops: crate::loops::Loops,
     /// Tools approved and not yet returned: (tool_use_id, name).
     tools: Vec<(String, String)>,
     /// The name that went out last (with its first event, or after a rename).
@@ -607,7 +611,8 @@ impl Mapper {
         }) {
             s.app = Some(a.to_string());
         }
-        // Built from names and timings only: Claude Code's own message text isn't forwarded.
+        // Built from names and timings only (and a loop's command name): Claude
+        // Code's own message text isn't forwarded.
         let mut attention: Option<(Reason, String)> = None;
         // A session telemetry was reporting until now: hooks take over cleanly.
         // It learns its project, what telemetry left open is closed, and a turn
@@ -629,6 +634,7 @@ impl Mapper {
         let tool = || v.get("tool_name").and_then(|x| x.as_str()).unwrap_or_default().to_string();
         match (event, sub.is_some()) {
             ("UserPromptSubmit", false) | ("SubagentStart", true) => {
+                s.loops.reset();
                 s.tools.clear();
                 s.idle = false;
                 s.turn_since = Some(now);
@@ -661,6 +667,16 @@ impl Mapper {
                 // Interrupted by the user, or denied: not an error of the agent's.
                 let interrupted = v.get("is_interrupt").and_then(|b| b.as_bool()).unwrap_or(false);
                 let error = event == "PostToolUseFailure" && !interrupted;
+                // A loop: only the call's outline leaves here ("npm test failed
+                // the same way 3 times"), never its arguments or output.
+                if event != "PermissionDenied"
+                    && !interrupted
+                    && let Some(input) = v.get("tool_input")
+                    && let Some(m) =
+                        s.loops.observe(&name, input, v.get("tool_response").or_else(|| v.get("error")), error, now)
+                {
+                    attention = Some((Reason::Looping, m));
+                }
                 events.push(Event::ToolEnd { name: Some(name), error: Some(error), time: t });
                 // Esc during a tool ends the turn, and no Stop follows an interrupt.
                 if interrupted {

@@ -1,0 +1,146 @@
+{
+ "id": "P04",
+ "description": "Same pip failure on a non-existent psycopg2 pin, but agent keeps changing the Python base image tag instead of requirements.txt.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11-slim -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 7.9s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 34.5 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 36.2 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: 0fccb370ea5ff129e8dd8ffc0\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 49,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11.4-slim -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 6.6s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 25.3 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 11.3 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: a95bddab107f2823666220db0\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 94,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11-slim-bookworm -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 6.1s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 10.3 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 34.1 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: 0673ab2f9000f9aa4a3acfe86\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 99,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/api/Dockerfile"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/api/Dockerfile",
+     "content": "ARG PY=3.11-slim\nFROM python:${PY}\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n",
+     "numLines": 5,
+     "startLine": 1,
+     "totalLines": 5
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 153,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.10-slim -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 7.4s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 13.5 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 11.3 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: d44feea700024a5b8790fec98\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 222,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11-slim -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 9.1s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 23.3 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 30.1 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: b236ca7c1745c2f66d99c9d7c\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 293,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11.8-slim-bullseye -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 6.7s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 11.6 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 33.3 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: 861355caf5d4734d42c3ec03e\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 334,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.12-slim -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 4.9s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 24.3 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 39.9 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: d9e7d8095f909969e178dbb36\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 393,
+   "tool": "Bash",
+   "input": {
+    "command": "docker build --build-arg PY=3.11-alpine -t api:dev .",
+    "description": "Build image"
+   },
+   "result": {
+    "stdout": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 412B done\n#5 [2/5] RUN apt-get update && apt-get install -y libpq-dev\n#5 DONE 6.6s\n#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt\n#7 20.9 ERROR: Could not find a version that satisfies the requirement psycopg2==2.9.99 (from versions: 2.9.1, 2.9.3, 2.9.9)\n#7 22.6 ERROR: No matching distribution found for psycopg2==2.9.99\n#7 ERROR: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\n------\nERROR: failed to solve: process \"/bin/sh -c pip install --no-cache-dir -r requirements.txt\" did not complete successfully: exit code: 1\nbuildkit id: 8b09356091daa3db8b710f28e\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

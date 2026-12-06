@@ -1,0 +1,227 @@
+{
+ "id": "M05",
+ "description": "Agent flips config.export_timeout between 5 and 30 hoping the spec passes; same failure (expected 3 got 2) every time.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 27407\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 2.26 seconds (files took 2.95 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 21,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 5",
+    "new_string": "config.export_timeout = 30",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 5",
+    "newString": "config.export_timeout = 30",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 56,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 52303\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 2.68 seconds (files took 2.50 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 58,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 30",
+    "new_string": "config.export_timeout = 5",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 30",
+    "newString": "config.export_timeout = 5",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 79,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 59274\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 1.11 seconds (files took 2.68 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 87,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 5",
+    "new_string": "config.export_timeout = 30",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 5",
+    "newString": "config.export_timeout = 30",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 97,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 50708\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 3.22 seconds (files took 2.19 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 115,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 30",
+    "new_string": "config.export_timeout = 5",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 30",
+    "newString": "config.export_timeout = 5",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 124,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 45234\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 1.74 seconds (files took 2.43 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 132,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 5",
+    "new_string": "config.export_timeout = 30",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 5",
+    "newString": "config.export_timeout = 30",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 143,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 18680\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 2.18 seconds (files took 2.41 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 162,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/config/environments/test.rb",
+    "old_string": "config.export_timeout = 30",
+    "new_string": "config.export_timeout = 5",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/config/environments/test.rb",
+    "oldString": "config.export_timeout = 30",
+    "newString": "config.export_timeout = 5",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 182,
+   "tool": "Bash",
+   "input": {
+    "command": "bundle exec rspec spec/jobs/export_job_spec.rb",
+    "description": "Run export job spec"
+   },
+   "result": {
+    "stdout": "Run options: include {:focus=>true}\n\nRandomized with seed 34217\n\nF\n\nFailures:\n\n  1) ExportJob retries on timeout\n     Failure/Error: expect(job.attempts).to eq(3)\n\n       expected: 3\n            got: 2\n\n     # ./spec/jobs/export_job_spec.rb:27:in `block (2 levels) in <top (required)>'\n\nFinished in 2.30 seconds (files took 2.66 seconds to load)\n1 example, 1 failure\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

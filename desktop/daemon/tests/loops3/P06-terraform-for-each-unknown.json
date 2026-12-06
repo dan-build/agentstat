@@ -1,0 +1,134 @@
+{
+ "id": "P06",
+ "description": "terraform plan fails with the same for_each unknown-value error under different -var/-target/-lock flags; main.tf line 31 is read but never edited.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan ",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-0f3065a8afb585232]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 8.2s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 35,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan -var env=staging",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-04c3f60dc0b0e2644]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 23.4s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 48,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/infra/alb.tf"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/infra/alb.tf",
+     "content": "resource \"aws_lb_listener\" \"https\" {\n  for_each = toset(aws_lb_target_group.app[*].arn)\n}\n",
+     "numLines": 4,
+     "startLine": 1,
+     "totalLines": 4
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 65,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan -var-file=staging.tfvars",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-0ab646463a741367c]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 22.7s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 102,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan -var env=staging -refresh=false",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-0b8ca026b486733bd]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 12.8s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 115,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/infra/alb.tf"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/infra/alb.tf",
+     "content": "resource \"aws_lb_listener\" \"https\" {\n  for_each = toset(aws_lb_target_group.app[*].arn)\n}\n",
+     "numLines": 4,
+     "startLine": 1,
+     "totalLines": 4
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 147,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan -var-file=staging.tfvars -target=aws_lb.main",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-0130dca8bcb73ac53]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 8.4s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 179,
+   "tool": "Bash",
+   "input": {
+    "command": "cd infra && terraform plan -lock=false",
+    "description": "terraform plan"
+   },
+   "result": {
+    "stdout": "Acquiring state lock. This may take a few moments...\naws_vpc.main: Refreshing state... [id=vpc-0805fdec8f26cdc4b]\n\nPlanned: 0 to add\n\u2577\n\u2502 Error: Invalid for_each argument\n\u2502 \n\u2502   on alb.tf line 31, in resource \"aws_lb_listener\" \"https\":\n\u2502   31:   for_each = toset(aws_lb_target_group.app[*].arn)\n\u2502 \n\u2502 The \"for_each\" set includes values derived from resource attributes that\n\u2502 cannot be determined until apply\n\u2575\nOperation took 9.2s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "id": "K05",
+ "description": "Binary search: bisect good/bad repeated with test runs; commits and remaining revisions change every step.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect start HEAD v1.4.0",
+    "description": "git bisect start HEAD v1.4.0"
+   },
+   "result": {
+    "stdout": "status: waiting for both good and bad commits\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 29,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect good",
+    "description": "git bisect good"
+   },
+   "result": {
+    "stdout": "Bisecting: 64 revisions left to test after this (roughly 7 steps)\n[bfe16849ef307590d273e34f98dff7e4c6428da8] Add cache layer\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 63,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "ok  \tpkg/router\t0.10s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 68,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 32 revisions left to test after this (roughly 6 steps)\n[9f4efbacea67c7d1afcc4f14a3e3e04d42f8ac2a] Bump deps\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 103,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRoute (0.09s)\nFAIL\tpkg/router\t0.58s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 123,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect good",
+    "description": "git bisect good"
+   },
+   "result": {
+    "stdout": "Bisecting: 16 revisions left to test after this (roughly 5 steps)\n[f127972d33e5901a19bbd47d5552c7f47e8e80e9] Fix typo\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 153,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "ok  \tpkg/router\t0.96s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 174,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 8 revisions left to test after this (roughly 4 steps)\n[2eb9d8e96cf37cb990c801f97b7684319e1b429a] Refactor router\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 205,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRoute (0.07s)\nFAIL\tpkg/router\t0.32s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 229,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 4 revisions left to test after this (roughly 3 steps)\n[4b858f9a3e247cb2c083eb8cb37f0a72e9d34119] Rework config\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 257,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRoute (0.08s)\nFAIL\tpkg/router\t0.24s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 265,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect good",
+    "description": "git bisect good"
+   },
+   "result": {
+    "stdout": "Bisecting: 2 revisions left to test after this (roughly 2 steps)\n[74cebd4d3fd81b6ee7b3bb1c863e2601a7462667] Add metrics\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 294,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "ok  \tpkg/router\t0.52s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 328,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 1 revisions left to test after this (roughly 1 steps)\n[0844853040b7a05814d32feb3e719e01fcd3fe22] Tweak CI\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 357,
+   "tool": "Bash",
+   "input": {
+    "command": "make test",
+    "description": "make test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRoute (0.06s)\nFAIL\tpkg/router\t0.87s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 372,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect log | tail -3",
+    "description": "git bisect log | tail -3"
+   },
+   "result": {
+    "stdout": "# first bad commit: [248ac9ed336de7daecd3ada8b4f2222d3b41a3db] Rework config\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

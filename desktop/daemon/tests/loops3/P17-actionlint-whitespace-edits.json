@@ -1,0 +1,173 @@
+{
+ "id": "P17",
+ "description": "Step lacks a 'uses: actions/setup-node' line; agent re-edits the with: block indentation/quotes while actionlint reports the identical missing uses/run error.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "actionlint",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".github/workflows/ci.yml:23:9: step must run script with \"run\" section or run action with \"uses\" section [syntax-check]\n   |\n23 |         with:\n   |         ^~~~~\nactionlint 23d7cba checked 2 files in 39ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 12,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/svc/.github/workflows/ci.yml",
+    "old_string": "        with:\n          node-version: 20",
+    "new_string": "        with:\n            node-version: 20",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/svc/.github/workflows/ci.yml",
+    "oldString": "        with:\n          node-version: 20",
+    "newString": "        with:\n            node-version: 20",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 31,
+   "tool": "Bash",
+   "input": {
+    "command": "actionlint",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".github/workflows/ci.yml:23:9: step must run script with \"run\" section or run action with \"uses\" section [syntax-check]\n   |\n23 |         with:\n   |         ^~~~~\nactionlint bec3c85 checked 2 files in 37ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 43,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/svc/.github/workflows/ci.yml",
+    "old_string": "        with:\n            node-version: 20",
+    "new_string": "        with:\n          node-version: '20'",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/svc/.github/workflows/ci.yml",
+    "oldString": "        with:\n            node-version: 20",
+    "newString": "        with:\n          node-version: '20'",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 67,
+   "tool": "Bash",
+   "input": {
+    "command": "actionlint",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".github/workflows/ci.yml:23:9: step must run script with \"run\" section or run action with \"uses\" section [syntax-check]\n   |\n23 |         with:\n   |         ^~~~~\nactionlint f8f27b0 checked 2 files in 60ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 83,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/svc/.github/workflows/ci.yml",
+    "old_string": "        with:\n          node-version: '20'",
+    "new_string": "        with:\n          node-version: \"20\"",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/svc/.github/workflows/ci.yml",
+    "oldString": "        with:\n          node-version: '20'",
+    "newString": "        with:\n          node-version: \"20\"",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 100,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/svc/.github/workflows/ci.yml"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/svc/.github/workflows/ci.yml",
+     "content": "jobs:\n  test:\n    steps:\n      - name: Setup node\n        with:\n          node-version: \"20\"\n      - run: npm ci\n",
+     "numLines": 8,
+     "startLine": 1,
+     "totalLines": 8
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 113,
+   "tool": "Bash",
+   "input": {
+    "command": "actionlint",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".github/workflows/ci.yml:23:9: step must run script with \"run\" section or run action with \"uses\" section [syntax-check]\n   |\n23 |         with:\n   |         ^~~~~\nactionlint 9f38e0b checked 2 files in 25ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "act -j test --dryrun",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Error: Job 'test' step 1 has neither uses nor run\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 150,
+   "tool": "Bash",
+   "input": {
+    "command": "actionlint -shellcheck=",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".github/workflows/ci.yml:23:9: step must run script with \"run\" section or run action with \"uses\" section [syntax-check]\n   |\n23 |         with:\n   |         ^~~~~\nactionlint 5fd9f45 checked 2 files in 20ms\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

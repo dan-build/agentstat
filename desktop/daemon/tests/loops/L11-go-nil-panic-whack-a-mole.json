@@ -1,0 +1,230 @@
+{
+ "id": "L11",
+ "description": "Go test panics with nil pointer dereference inside Resolve(); agent adds nil checks in different places, but each run panics in the same function with a different goroutine address.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Read",
+   "input": {
+    "file_path": "/go/dns/resolver/cache.go"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/go/dns/resolver/cache.go",
+     "content": "func (c *Cache) Resolve(name string) (Record, error) {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\trec := c.entries[name]\n\treturn rec.Value, nil\n}",
+     "numLines": 6,
+     "startLine": 1,
+     "totalLines": 6
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./resolver/ -run TestResolveAlias",
+    "description": "go test ./resolver/ -run TestResolveAlias"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestResolveAlias (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0x10a4f2b]\n\ngoroutine 20 [running]:\ntesting.tRunner.func1.2({0x10c2a80, 0x1196b50})\ngithub.com/acme/dns/resolver.(*Cache).Resolve(0x0, {0xc0000a2000, 0x7})\n\t/go/dns/resolver/cache.go:52 +0x4b\ngithub.com/acme/dns/resolver.TestResolveAlias(0xc000102340)\n\t/go/dns/resolver/cache_test.go:31 +0x6d\nFAIL\tgithub.com/acme/dns/resolver\t0.015s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 14,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/go/dns/resolver/cache.go",
+    "old_string": "\tc.mu.RLock()",
+    "new_string": "\tif c == nil {\n\t\treturn Record{}, ErrNoCache\n\t}\n\tc.mu.RLock()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/go/dns/resolver/cache.go",
+    "oldString": "\tc.mu.RLock()",
+    "newString": "\tif c == nil {\n\t\treturn Record{}, ErrNoCache\n\t}\n\tc.mu.RLock()",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 4,
+      "lines": [
+       "-\tc.mu.RLock()",
+       "+\tif c == nil {",
+       "+\t\treturn Record{}, ErrNoCache",
+       "+\t}",
+       "+\tc.mu.RLock()"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 19,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./resolver/ -run TestResolveAlias",
+    "description": "go test ./resolver/ -run TestResolveAlias"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestResolveAlias (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x14 pc=0x10a4f2b]\n\ngoroutine 20 [running]:\ntesting.tRunner.func1.2({0x10c2a80, 0x1196b50})\ngithub.com/acme/dns/resolver.(*Cache).Resolve(0x0, {0xc0000a2000, 0x7})\n\t/go/dns/resolver/cache.go:55 +0x4b\ngithub.com/acme/dns/resolver.TestResolveAlias(0xc000102340)\n\t/go/dns/resolver/cache_test.go:31 +0x6d\nFAIL\tgithub.com/acme/dns/resolver\t0.032s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 30,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/go/dns/resolver/cache.go",
+    "old_string": "\trec := c.entries[name]",
+    "new_string": "\trec, ok := c.entries[name]\n\tif !ok || rec == nil {\n\t\treturn Record{}, ErrMiss\n\t}",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/go/dns/resolver/cache.go",
+    "oldString": "\trec := c.entries[name]",
+    "newString": "\trec, ok := c.entries[name]\n\tif !ok || rec == nil {\n\t\treturn Record{}, ErrMiss\n\t}",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 4,
+      "lines": [
+       "-\trec := c.entries[name]",
+       "+\trec, ok := c.entries[name]",
+       "+\tif !ok || rec == nil {",
+       "+\t\treturn Record{}, ErrMiss",
+       "+\t}"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 34,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./resolver/ -run TestResolveAlias",
+    "description": "go test ./resolver/ -run TestResolveAlias"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestResolveAlias (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x1f pc=0x10a4f2b]\n\ngoroutine 17 [running]:\ntesting.tRunner.func1.2({0x10c2a80, 0x1196b50})\ngithub.com/acme/dns/resolver.(*Cache).Resolve(0x0, {0xc0000a2000, 0x7})\n\t/go/dns/resolver/cache.go:58 +0x4b\ngithub.com/acme/dns/resolver.TestResolveAlias(0xc000102340)\n\t/go/dns/resolver/cache_test.go:31 +0x6d\nFAIL\tgithub.com/acme/dns/resolver\t0.019s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 46,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/go/dns/resolver/cache.go",
+    "old_string": "\treturn rec.Value, nil",
+    "new_string": "\tif rec.Value == nil {\n\t\treturn Record{}, ErrEmpty\n\t}\n\treturn rec.Value, nil",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/go/dns/resolver/cache.go",
+    "oldString": "\treturn rec.Value, nil",
+    "newString": "\tif rec.Value == nil {\n\t\treturn Record{}, ErrEmpty\n\t}\n\treturn rec.Value, nil",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 4,
+      "lines": [
+       "-\treturn rec.Value, nil",
+       "+\tif rec.Value == nil {",
+       "+\t\treturn Record{}, ErrEmpty",
+       "+\t}",
+       "+\treturn rec.Value, nil"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 50,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./resolver/ -run TestResolveAlias",
+    "description": "go test ./resolver/ -run TestResolveAlias"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestResolveAlias (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x14 pc=0x10a4f2b]\n\ngoroutine 32 [running]:\ntesting.tRunner.func1.2({0x10c2a80, 0x1196b50})\ngithub.com/acme/dns/resolver.(*Cache).Resolve(0x0, {0xc0000a2000, 0x7})\n\t/go/dns/resolver/cache.go:61 +0x4b\ngithub.com/acme/dns/resolver.TestResolveAlias(0xc000102340)\n\t/go/dns/resolver/cache_test.go:31 +0x6d\nFAIL\tgithub.com/acme/dns/resolver\t0.028s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 63,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/go/dns/resolver/cache.go",
+    "old_string": "\tdefer c.mu.RUnlock()",
+    "new_string": "\tdefer func() { if c != nil { c.mu.RUnlock() } }()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/go/dns/resolver/cache.go",
+    "oldString": "\tdefer c.mu.RUnlock()",
+    "newString": "\tdefer func() { if c != nil { c.mu.RUnlock() } }()",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-\tdefer c.mu.RUnlock()",
+       "+\tdefer func() { if c != nil { c.mu.RUnlock() } }()"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 71,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./resolver/ -run TestResolveAlias",
+    "description": "go test ./resolver/ -run TestResolveAlias"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestResolveAlias (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x22 pc=0x10a4f2b]\n\ngoroutine 26 [running]:\ntesting.tRunner.func1.2({0x10c2a80, 0x1196b50})\ngithub.com/acme/dns/resolver.(*Cache).Resolve(0x0, {0xc0000a2000, 0x7})\n\t/go/dns/resolver/cache.go:64 +0x4b\ngithub.com/acme/dns/resolver.TestResolveAlias(0xc000102340)\n\t/go/dns/resolver/cache_test.go:31 +0x6d\nFAIL\tgithub.com/acme/dns/resolver\t0.015s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "id": "K07",
+ "description": "Same benchmark run repeatedly while tuning; ns/op, B/op, allocs/op improve each time.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  207589\t4820 ns/op\t2048 B/op\t40 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t3.379s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 7,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/parse/parse.go",
+    "old_string": "// opt0",
+    "new_string": "// opt1: preallocate slice",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/parse/parse.go",
+    "oldString": "// opt0",
+    "newString": "// opt1: preallocate slice",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 27,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  289082\t3910 ns/op\t1748 B/op\t34 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t4.106s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 32,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/parse/parse.go",
+    "old_string": "// opt1",
+    "new_string": "// opt2: use sync.Pool",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/parse/parse.go",
+    "oldString": "// opt1",
+    "newString": "// opt2: use sync.Pool",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 51,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  237552\t3105 ns/op\t1448 B/op\t28 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t5.171s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 62,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/parse/parse.go",
+    "old_string": "// opt2",
+    "new_string": "// opt3: avoid strings.Split",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/parse/parse.go",
+    "oldString": "// opt2",
+    "newString": "// opt3: avoid strings.Split",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 83,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  394240\t2488 ns/op\t1148 B/op\t22 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t2.193s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 95,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/parse/parse.go",
+    "old_string": "// opt3",
+    "new_string": "// opt4: byte scan",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/parse/parse.go",
+    "oldString": "// opt3",
+    "newString": "// opt4: byte scan",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 120,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  298617\t2490 ns/op\t848 B/op\t16 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t5.564s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 125,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/parse/parse.go",
+    "old_string": "// opt4",
+    "new_string": "// opt5: inline",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/parse/parse.go",
+    "oldString": "// opt4",
+    "newString": "// opt5: inline",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 150,
+   "tool": "Bash",
+   "input": {
+    "command": "go test -bench=BenchmarkParse -benchmem ./internal/parse",
+    "description": "Run benchmark"
+   },
+   "result": {
+    "stdout": "goos: linux\ngoarch: amd64\nBenchmarkParse-8   \t  241263\t1712 ns/op\t548 B/op\t10 allocs/op\nPASS\nok  \tgithub.com/acme/parse\t4.419s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

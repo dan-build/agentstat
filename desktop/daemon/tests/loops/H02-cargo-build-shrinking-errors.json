@@ -1,0 +1,218 @@
+{
+ "id": "H02",
+ "description": "Rust refactor: after each edit cargo build reports different, fewer errors (E0432, E0599, E0308 ...) until it compiles and tests pass.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build",
+    "description": "cargo build"
+   },
+   "result": {
+    "stdout": "   Compiling indexer v0.4.0 (/r)\nerror[E0432]: unresolved import `crate::store::Shard`\n --> src/index.rs:3:5\nerror[E0599]: no method named `open_shard` found for struct `Store`\n --> src/index.rs:27:20\nerror[E0308]: mismatched types\n --> src/index.rs:61:17\nerror[E0382]: borrow of moved value: `docs`\n --> src/index.rs:88:9\nerror: could not compile `indexer` (lib) due to 4 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 15,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/r/src/index.rs",
+    "old_string": "use crate::store::Shard;",
+    "new_string": "use crate::shard::Shard;",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/r/src/index.rs",
+    "oldString": "use crate::store::Shard;",
+    "newString": "use crate::shard::Shard;",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-use crate::store::Shard;",
+       "+use crate::shard::Shard;"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 21,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build",
+    "description": "cargo build"
+   },
+   "result": {
+    "stdout": "   Compiling indexer v0.4.0 (/r)\nerror[E0599]: no method named `open_shard` found for struct `Store`\n --> src/index.rs:27:20\nerror[E0308]: mismatched types\n --> src/index.rs:61:17\nerror[E0382]: borrow of moved value: `docs`\n --> src/index.rs:88:9\nerror: could not compile `indexer` (lib) due to 3 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 41,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/r/src/index.rs",
+    "old_string": "store.open_shard(id)",
+    "new_string": "store.shard(id)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/r/src/index.rs",
+    "oldString": "store.open_shard(id)",
+    "newString": "store.shard(id)",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-store.open_shard(id)",
+       "+store.shard(id)"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 48,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build",
+    "description": "cargo build"
+   },
+   "result": {
+    "stdout": "   Compiling indexer v0.4.0 (/r)\nerror[E0308]: mismatched types\n --> src/index.rs:61:17\nerror[E0382]: borrow of moved value: `docs`\n --> src/index.rs:88:9\nerror: could not compile `indexer` (lib) due to 2 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 66,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/r/src/index.rs",
+    "old_string": "let n: u32 = shard.len();",
+    "new_string": "let n: u32 = shard.len() as u32;",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/r/src/index.rs",
+    "oldString": "let n: u32 = shard.len();",
+    "newString": "let n: u32 = shard.len() as u32;",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-let n: u32 = shard.len();",
+       "+let n: u32 = shard.len() as u32;"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build",
+    "description": "cargo build"
+   },
+   "result": {
+    "stdout": "   Compiling indexer v0.4.0 (/r)\nerror[E0382]: borrow of moved value: `docs`\n --> src/index.rs:88:9\nerror: could not compile `indexer` (lib) due to 1 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 95,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/r/src/index.rs",
+    "old_string": "for d in docs {",
+    "new_string": "for d in &docs {",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/r/src/index.rs",
+    "oldString": "for d in docs {",
+    "newString": "for d in &docs {",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-for d in docs {",
+       "+for d in &docs {"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 104,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build",
+    "description": "cargo build"
+   },
+   "result": {
+    "stdout": "   Compiling indexer v0.4.0 (/r)\nwarning: unused variable: `opts`\n --> src/index.rs:12:21\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.82s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 109,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo test",
+    "description": "cargo test"
+   },
+   "result": {
+    "stdout": "running 14 tests\ntest index::tests::add_doc ... ok\ntest index::tests::search_basic ... ok\n\ntest result: ok. 14 passed; 0 failed; 0 ignored; finished in 0.41s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

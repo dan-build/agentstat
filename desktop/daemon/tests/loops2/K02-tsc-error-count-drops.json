@@ -1,0 +1,173 @@
+{
+ "id": "K02",
+ "description": "After a type upgrade, repeated tsc runs with error count falling 14,9,5,2,0 and edits between.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Grep",
+   "input": {
+    "pattern": "TS2345",
+    "path": "/repo/src"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [],
+    "numFiles": 0
+   },
+   "error": false
+  },
+  {
+   "t": 7,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit",
+    "description": "Typecheck"
+   },
+   "result": {
+    "stdout": "src/mod0.ts(10,18): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod1.ts(13,5): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod2.ts(16,21): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nFound 14 errors in 4 files.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 24,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/mod0.ts",
+    "old_string": "foo(String(x))",
+    "new_string": "foo(Number(x))",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/mod0.ts",
+    "oldString": "foo(String(x))",
+    "newString": "foo(Number(x))",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 33,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit",
+    "description": "Typecheck"
+   },
+   "result": {
+    "stdout": "src/mod0.ts(10,23): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod1.ts(13,24): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod2.ts(16,4): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nFound 9 errors in 3 files.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 61,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/mod1.ts",
+    "old_string": "foo(String(x))",
+    "new_string": "foo(Number(x))",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/mod1.ts",
+    "oldString": "foo(String(x))",
+    "newString": "foo(Number(x))",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 77,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit",
+    "description": "Typecheck"
+   },
+   "result": {
+    "stdout": "src/mod0.ts(10,7): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod1.ts(13,7): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod2.ts(16,28): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nFound 5 errors in 1 files.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 112,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/mod2.ts",
+    "old_string": "foo(String(x))",
+    "new_string": "foo(Number(x))",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/mod2.ts",
+    "oldString": "foo(String(x))",
+    "newString": "foo(Number(x))",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit",
+    "description": "Typecheck"
+   },
+   "result": {
+    "stdout": "src/mod0.ts(10,21): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nsrc/mod1.ts(13,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.\nFound 2 errors in 1 files.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 168,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/mod3.ts",
+    "old_string": "foo(String(x))",
+    "new_string": "foo(Number(x))",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/mod3.ts",
+    "oldString": "foo(String(x))",
+    "newString": "foo(Number(x))",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 198,
+   "tool": "Bash",
+   "input": {
+    "command": "npx tsc --noEmit",
+    "description": "Typecheck"
+   },
+   "result": {
+    "stdout": "Found 0 errors. Watching for file changes.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

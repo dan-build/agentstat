@@ -1,0 +1,218 @@
+{
+ "id": "L03",
+ "description": "Agent runs the same docker compose pull repeatedly with sleeps in between; it fails with the same TLS timeout to the registry each time and nothing is changed.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "docker compose ps"
+   },
+   "result": {
+    "stdout": "NAME   IMAGE   COMMAND   SERVICE   CREATED   STATUS   PORTS\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 8,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 23,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 25,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 41,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 43,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 59,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 62,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 78,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 80,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 92,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 94,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && echo waited",
+    "description": "sleep 20 && echo waited"
+   },
+   "result": {
+    "stdout": "waited\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 108,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose pull",
+    "description": "docker compose pull"
+   },
+   "result": {
+    "stdout": "[+] Pulling 2/2\n \u2718 api Error  Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\n \u2718 db Error   Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout   10.0s\nError response from daemon: Get \"https://registry.internal.acme.io/v2/\": net/http: TLS handshake timeout\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

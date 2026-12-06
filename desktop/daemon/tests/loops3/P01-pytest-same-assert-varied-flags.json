@@ -1,0 +1,163 @@
+{
+ "id": "P01",
+ "description": "Same Decimal rounding assertion failure on every pytest run with different flags; only a Read and a Grep between, never an edit.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 2.90s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 25,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -x",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 3.71s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 49,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -x -q",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 2.93s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 60,
+   "tool": "Read",
+   "input": {
+    "file_path": "/srv/billing/billing/invoice.py"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/srv/billing/billing/invoice.py",
+     "content": "from decimal import Decimal\n\nclass Invoice:\n    def refund_amount(self):\n        return self.total.quantize(Decimal('0.01'))\n",
+     "numLines": 6,
+     "startLine": 1,
+     "totalLines": 6
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 84,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -k test_refund -vv",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 3.97s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 101,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -p no:cacheprovider -x",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 4.66s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 122,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py --lf",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 1.48s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 135,
+   "tool": "Grep",
+   "input": {
+    "pattern": "quantize",
+    "path": "/srv/billing"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/srv/billing/billing/invoice.py",
+     "/srv/billing/billing/tax.py"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 158,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -x --tb=short",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 3.76s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 179,
+   "tool": "Bash",
+   "input": {
+    "command": "cd /srv/billing && python -m pytest tests/test_invoice.py -n0 -x",
+    "description": "Run invoice tests"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.11.6, pytest-7.4.3, pluggy-1.3.0\nrootdir: /srv/billing\nplugins: anyio-4.0.0, cov-4.1.0\ncollected 14 items\n\ntests/test_invoice.py ....F\n\n=================================== FAILURES ===================================\n______________________________ test_refund_rounding ____________________________\n\n    def test_refund_rounding():\n        inv = make_invoice(total=Decimal('10.005'))\n>       assert inv.refund_amount() == Decimal('10.01')\nE       AssertionError: assert Decimal('10.00') == Decimal('10.01')\n\ntests/test_invoice.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_invoice.py::test_refund_rounding - AssertionError: assert Decimal('10.00') == Decimal('10.01')\n========================= 1 failed, 4 passed in 1.87s =========================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

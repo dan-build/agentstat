@@ -15,8 +15,11 @@ import { warnOnce } from './core/constants';
  * - `done`: finished a long turn. `failed`: a turn ended in an error.
  * - `stalled`, `runaway`: a critical stall or runaway.
  * - `budget`: the day's cost or tokens reached a share of the budget.
+ * - `looping`: repeating itself with nothing to show for it (the same
+ *   failure, the same calls, an edit made and undone, searches that find
+ *   nothing). The AgentStat service sends it for coding agents.
  */
-export type AttentionReason = 'needs-you' | 'done' | 'failed' | 'stalled' | 'runaway' | 'budget';
+export type AttentionReason = 'needs-you' | 'done' | 'failed' | 'stalled' | 'runaway' | 'budget' | 'looping';
 
 /** Something the person should know about an agent now. */
 export type AgentAttention = {

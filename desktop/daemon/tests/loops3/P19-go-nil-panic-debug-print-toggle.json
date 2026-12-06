@@ -1,0 +1,144 @@
+{
+ "id": "P19",
+ "description": "Same nil Runner panic at run.go:52 each time; agent toggles a debug print on and off instead of checking why the receiver is nil (0x0). Goroutine ids and pcs differ per run.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/sync -run TestRun",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRun (0.04s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0xfad7886]\n\ngoroutine 39 [running]:\ntesting.tRunner.func1.2({0x86e4a06, 0xbca2824})\ncli/internal/sync.(*Runner).Run(0x0, {0x7254fbf, 0xa9afb})\n\t/home/dev/cli/internal/sync/run.go:52 +0x760\nFAIL\tcli/internal/sync\t0.018s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 19,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/cli/internal/sync/run.go",
+    "old_string": "\tr.log.Info(\"run\")",
+    "new_string": "\tfmt.Println(\"DEBUG here\")",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/cli/internal/sync/run.go",
+    "oldString": "\tr.log.Info(\"run\")",
+    "newString": "\tfmt.Println(\"DEBUG here\")",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 30,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/sync -run TestRun -count=1 -v",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRun (0.05s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0x1ea19c0]\n\ngoroutine 37 [running]:\ntesting.tRunner.func1.2({0xbf13728, 0x04e7bb8})\ncli/internal/sync.(*Runner).Run(0x0, {0x7b449b9, 0x72d89})\n\t/home/dev/cli/internal/sync/run.go:52 +0xac3\nFAIL\tcli/internal/sync\t0.046s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 33,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/cli/internal/sync/run.go",
+    "old_string": "\tfmt.Println(\"DEBUG here\")",
+    "new_string": "\tr.log.Info(\"run\")",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/cli/internal/sync/run.go",
+    "oldString": "\tfmt.Println(\"DEBUG here\")",
+    "newString": "\tr.log.Info(\"run\")",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 41,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/sync -count=1 -race",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRun (0.09s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0x4a867aa]\n\ngoroutine 27 [running]:\ntesting.tRunner.func1.2({0xcdd3794, 0x1851580})\ncli/internal/sync.(*Runner).Run(0x0, {0x62f0b20, 0x75b35})\n\t/home/dev/cli/internal/sync/run.go:52 +0xe28\nFAIL\tcli/internal/sync\t0.033s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 44,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/cli/internal/sync/run.go",
+    "old_string": "\tr.log.Info(\"run\")",
+    "new_string": "\tfmt.Println(\"DEBUG here\")",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/cli/internal/sync/run.go",
+    "oldString": "\tr.log.Info(\"run\")",
+    "newString": "\tfmt.Println(\"DEBUG here\")",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 64,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./... -run TestRun -count=1",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestRun (0.09s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n\tpanic: runtime error: invalid memory address or nil pointer dereference\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0xe433ba2]\n\ngoroutine 11 [running]:\ntesting.tRunner.func1.2({0xc619982, 0x46e3206})\ncli/internal/sync.(*Runner).Run(0x0, {0x667b6cd, 0x99194})\n\t/home/dev/cli/internal/sync/run.go:52 +0xf38\nFAIL\tcli/internal/sync\t0.072s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 91,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/cli/internal/sync/run.go",
+    "old_string": "\tfmt.Println(\"DEBUG here\")",
+    "new_string": "\tr.log.Info(\"run\")",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/cli/internal/sync/run.go",
+    "oldString": "\tfmt.Println(\"DEBUG here\")",
+    "newString": "\tr.log.Info(\"run\")",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  }
+ ]
+}

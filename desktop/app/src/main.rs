@@ -117,6 +117,9 @@ struct AgentStatApp {
     notify_checked: f64,
     /// Agents waiting on the person: (since, message, app it runs in).
     needs: HashMap<String, (f64, String, Option<String>)>,
+    /// Agents going in circles (since, what it's repeating, its app), until
+    /// that turn ends or the person starts the next one.
+    looping: HashMap<String, (f64, String, Option<String>)>,
     menubar: menubar::MenuBar,
     /// The service's port and the feed's sender (history answers arrive there).
     port: u16,
@@ -222,6 +225,7 @@ impl AgentStatApp {
             notify_off: false,
             notify_checked: 0.0,
             needs: HashMap::new(),
+            looping: HashMap::new(),
             menubar: menubar::MenuBar::new(),
             port,
             feed_tx,
@@ -286,6 +290,12 @@ impl AgentStatApp {
                         if self.needs.get(&id).is_some_and(|(since, ..)| t > *since) {
                             self.needs.remove(&id);
                         }
+                        // A new turn (the person stepped in), or the turn is over.
+                        if matches!(event, agentstat_core::Event::Start { .. } | agentstat_core::Event::Finish { .. })
+                            && self.looping.get(&id).is_some_and(|(since, ..)| t > *since)
+                        {
+                            self.looping.remove(&id);
+                        }
                         self.heard.insert(id.clone(), now);
                         self.store.ensure(&id, t, now);
                         self.store.push(&id, &event, now);
@@ -297,6 +307,9 @@ impl AgentStatApp {
                     Message::Attention { id, reason, message, app, time } => {
                         if reason == "needs-you" {
                             self.needs.insert(id.clone(), (time, message.clone(), app.clone()));
+                        }
+                        if reason == "looping" {
+                            self.looping.insert(id.clone(), (time, message.clone(), app.clone()));
                         }
                         // Live ones only: history replayed on (re)connect was
                         // either seen already or is too old to act on.
@@ -318,6 +331,7 @@ impl AgentStatApp {
                                 "failed" => "failed",
                                 "stalled" => "stalled",
                                 "runaway" => "running away",
+                                "looping" => "going in circles",
                                 _ => "",
                             };
                             let title = if reason == "budget" {
@@ -332,6 +346,7 @@ impl AgentStatApp {
                     }
                     Message::Remove { id } => {
                         self.needs.remove(&id);
+                        self.looping.remove(&id);
                         self.store.remove(&id);
                         self.calls.remove(&id);
                         self.heard.remove(&id);
@@ -354,7 +369,8 @@ impl AgentStatApp {
         let mut state = menubar::State::default();
         let mut working = Vec::new();
         for a in self.store.agents() {
-            if let Some((_, message, app)) = self.needs.get(&a.id) {
+            // Going in circles needs the person as much as a question does.
+            if let Some((_, message, app)) = self.needs.get(&a.id).or_else(|| self.looping.get(&a.id)) {
                 state.needs_you += 1;
                 state.lines.push(menubar::Line {
                     text: format!("{} — {message}", a.name),

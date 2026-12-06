@@ -1,0 +1,203 @@
+{
+ "id": "H11",
+ "description": "git bisect session: the agent marks commits good/bad repeatedly; each output shows a different commit and the remaining range halving, ending with the first bad commit.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect start HEAD v2.3.0",
+    "description": "git bisect start HEAD v2.3.0"
+   },
+   "result": {
+    "stdout": "status: waiting for both good and bad commits\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 3,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad HEAD",
+    "description": "git bisect bad HEAD"
+   },
+   "result": {
+    "stdout": "Bisecting: 31 revisions left to test after this (roughly 5 steps)\n[8e1a2c4] Refactor session store\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 28,
+   "tool": "Bash",
+   "input": {
+    "command": "npm test 2>&1 | tail -3",
+    "description": "npm test 2>&1 | tail -3"
+   },
+   "result": {
+    "stdout": "Tests: 3 failed, 118 passed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 31,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 15 revisions left to test after this (roughly 4 steps)\n[41bb97d] Update lockfile\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 55,
+   "tool": "Bash",
+   "input": {
+    "command": "npm test 2>&1 | tail -3",
+    "description": "npm test 2>&1 | tail -3"
+   },
+   "result": {
+    "stdout": "Tests: 121 passed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 58,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect good",
+    "description": "git bisect good"
+   },
+   "result": {
+    "stdout": "Bisecting: 7 revisions left to test after this (roughly 3 steps)\n[c02d5e8] Add cookie options\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 83,
+   "tool": "Bash",
+   "input": {
+    "command": "npm test 2>&1 | tail -3",
+    "description": "npm test 2>&1 | tail -3"
+   },
+   "result": {
+    "stdout": "Tests: 2 failed, 119 passed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 86,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "Bisecting: 3 revisions left to test after this (roughly 2 steps)\n[6d7f0a1] Normalize header names\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 110,
+   "tool": "Bash",
+   "input": {
+    "command": "npm test 2>&1 | tail -3",
+    "description": "npm test 2>&1 | tail -3"
+   },
+   "result": {
+    "stdout": "Tests: 121 passed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 113,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect good",
+    "description": "git bisect good"
+   },
+   "result": {
+    "stdout": "Bisecting: 1 revision left to test after this (roughly 1 step)\n[b9c3e77] Extract cookie parser\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "npm test 2>&1 | tail -3",
+    "description": "npm test 2>&1 | tail -3"
+   },
+   "result": {
+    "stdout": "Tests: 2 failed, 119 passed\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 141,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect bad",
+    "description": "git bisect bad"
+   },
+   "result": {
+    "stdout": "b9c3e77d is the first bad commit\ncommit b9c3e77d\n    Extract cookie parser\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 145,
+   "tool": "Bash",
+   "input": {
+    "command": "git bisect reset",
+    "description": "git bisect reset"
+   },
+   "result": {
+    "stdout": "Previous HEAD position was b9c3e77 Extract cookie parser\nSwitched to branch 'main'\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

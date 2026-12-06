@@ -1,0 +1,249 @@
+{
+ "id": "K10",
+ "description": "Long investigation with many greps all returning results and reads of distinct files before a fix.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "tail -50 logs/app.log",
+    "description": "tail -50 logs/app.log"
+   },
+   "result": {
+    "stdout": "ERROR NullPointerException at com.acme.OrderMapper.toDto(OrderMapper.java:51)\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 10,
+   "tool": "Grep",
+   "input": {
+    "pattern": "OrderMapper",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/OrderMapper0.java"
+    ],
+    "numFiles": 1
+   },
+   "error": false
+  },
+  {
+   "t": 36,
+   "tool": "Grep",
+   "input": {
+    "pattern": "toDto",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/toDto0.java",
+     "/repo/src/main/java/com/acme/toDto1.java"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 52,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/src/main/java/com/acme/toDto0.java"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/src/main/java/com/acme/toDto0.java",
+     "content": "public class toDto0 { /* line 1 */ }",
+     "numLines": 1,
+     "startLine": 1,
+     "totalLines": 1
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 86,
+   "tool": "Grep",
+   "input": {
+    "pattern": "OrderDto",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/OrderDto0.java",
+     "/repo/src/main/java/com/acme/OrderDto1.java",
+     "/repo/src/main/java/com/acme/OrderDto2.java"
+    ],
+    "numFiles": 3
+   },
+   "error": false
+  },
+  {
+   "t": 110,
+   "tool": "Grep",
+   "input": {
+    "pattern": "OrderEntity",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/OrderEntity0.java"
+    ],
+    "numFiles": 1
+   },
+   "error": false
+  },
+  {
+   "t": 116,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/src/main/java/com/acme/OrderEntity0.java"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/src/main/java/com/acme/OrderEntity0.java",
+     "content": "public class OrderEntity0 { /* line 3 */ }",
+     "numLines": 1,
+     "startLine": 1,
+     "totalLines": 1
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 143,
+   "tool": "Grep",
+   "input": {
+    "pattern": "customer.getAddress",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/customer0.java",
+     "/repo/src/main/java/com/acme/customer1.java"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 147,
+   "tool": "Grep",
+   "input": {
+    "pattern": "AddressRepository",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/AddressRepository0.java",
+     "/repo/src/main/java/com/acme/AddressRepository1.java",
+     "/repo/src/main/java/com/acme/AddressRepository2.java"
+    ],
+    "numFiles": 3
+   },
+   "error": false
+  },
+  {
+   "t": 176,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/src/main/java/com/acme/AddressRepository0.java"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/src/main/java/com/acme/AddressRepository0.java",
+     "content": "public class AddressRepository0 { /* line 5 */ }",
+     "numLines": 1,
+     "startLine": 1,
+     "totalLines": 1
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 179,
+   "tool": "Grep",
+   "input": {
+    "pattern": "@Transactional",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/Transactional0.java"
+    ],
+    "numFiles": 1
+   },
+   "error": false
+  },
+  {
+   "t": 210,
+   "tool": "Grep",
+   "input": {
+    "pattern": "LazyInitializationException",
+    "path": "/repo/src/main/java"
+   },
+   "result": {
+    "mode": "files_with_matches",
+    "filenames": [
+     "/repo/src/main/java/com/acme/LazyInitializationException0.java",
+     "/repo/src/main/java/com/acme/LazyInitializationException1.java"
+    ],
+    "numFiles": 2
+   },
+   "error": false
+  },
+  {
+   "t": 216,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/src/main/java/com/acme/LazyInitializationException0.java"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/src/main/java/com/acme/LazyInitializationException0.java",
+     "content": "public class LazyInitializationException0 { /* line 7 */ }",
+     "numLines": 1,
+     "startLine": 1,
+     "totalLines": 1
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 238,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/main/java/com/acme/OrderMapper0.java",
+    "old_string": "/* line 1 */",
+    "new_string": "/* null-safe */",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/main/java/com/acme/OrderMapper0.java",
+    "oldString": "/* line 1 */",
+    "newString": "/* null-safe */",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  }
+ ]
+}

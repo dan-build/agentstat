@@ -1,0 +1,128 @@
+{
+ "id": "H13",
+ "description": "Agent runs the same migration command repeatedly; each run reports a decreasing 'remaining' count and different row ranges, until it reports 0.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --dry-run",
+    "description": "python manage.py migrate_users --dry-run"
+   },
+   "result": {
+    "stdout": "would migrate 60000 rows in 5 batches\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 6,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --batch 12000",
+    "description": "python manage.py migrate_users --batch 12000"
+   },
+   "result": {
+    "stdout": "migrated ids 1-12000 in 81.3s\nremaining: 48000\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 76,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --batch 12000",
+    "description": "python manage.py migrate_users --batch 12000"
+   },
+   "result": {
+    "stdout": "migrated ids 12001-24000 in 87.4s\nremaining: 36000\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --batch 12000",
+    "description": "python manage.py migrate_users --batch 12000"
+   },
+   "result": {
+    "stdout": "migrated ids 24001-36000 in 68.9s\nremaining: 24000\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 243,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --batch 12000",
+    "description": "python manage.py migrate_users --batch 12000"
+   },
+   "result": {
+    "stdout": "migrated ids 36001-48000 in 42.5s\nremaining: 12000\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 326,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py migrate_users --batch 12000",
+    "description": "python manage.py migrate_users --batch 12000"
+   },
+   "result": {
+    "stdout": "migrated ids 48001-60000 in 42.3s\nremaining: 0\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 331,
+   "tool": "Bash",
+   "input": {
+    "command": "python manage.py check_users",
+    "description": "python manage.py check_users"
+   },
+   "result": {
+    "stdout": "0 users missing new_email column\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 335,
+   "tool": "Bash",
+   "input": {
+    "command": "git status --short",
+    "description": "git status --short"
+   },
+   "result": {
+    "stdout": " M accounts/migrations/0042_backfill.py\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

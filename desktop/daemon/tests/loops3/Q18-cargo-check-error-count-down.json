@@ -1,0 +1,227 @@
+{
+ "id": "Q18",
+ "description": "Repeated cargo check with a fix after each: the number of compile errors drops 9, 6, 5, 3, 2, 1, 0 as different files are edited.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to 9 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 25,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/world.rs",
+    "old_string": "fn old_0()",
+    "new_string": "fn new_0(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/world.rs",
+    "oldString": "fn old_0()",
+    "newString": "fn new_0(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 46,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to 6 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 58,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/physics.rs",
+    "old_string": "fn old_1()",
+    "new_string": "fn new_1(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/physics.rs",
+    "oldString": "fn old_1()",
+    "newString": "fn new_1(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 68,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to 5 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 72,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/render.rs",
+    "old_string": "fn old_2()",
+    "new_string": "fn new_2(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/render.rs",
+    "oldString": "fn old_2()",
+    "newString": "fn new_2(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 91,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to 3 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 107,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/input.rs",
+    "old_string": "fn old_3()",
+    "new_string": "fn new_3(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/input.rs",
+    "oldString": "fn old_3()",
+    "newString": "fn new_3(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 120,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to 2 previous errors\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 139,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/audio.rs",
+    "old_string": "fn old_4()",
+    "new_string": "fn new_4(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/audio.rs",
+    "oldString": "fn old_4()",
+    "newString": "fn new_4(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 154,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "error: could not compile `engine` due to previous error\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 167,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/engine/src/ui.rs",
+    "old_string": "fn old_5()",
+    "new_string": "fn new_5(ctx: &Ctx)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/engine/src/ui.rs",
+    "oldString": "fn old_5()",
+    "newString": "fn new_5(ctx: &Ctx)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 177,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo check 2>&1 | tail -4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "    Finished dev [unoptimized + debuginfo] target(s) in 9.36s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

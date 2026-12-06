@@ -1,0 +1,188 @@
+{
+ "id": "K03",
+ "description": "Polling kubectl rollout status until it completes; replica counts advance each poll.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl apply -f k8s/web.yaml",
+    "description": "kubectl apply -f k8s/web.yaml"
+   },
+   "result": {
+    "stdout": "deployment.apps/web configured\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 29,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deployment/web -n prod --timeout=30s",
+    "description": "Check rollout"
+   },
+   "result": {
+    "stdout": "Waiting for deployment \"web\" rollout to finish: 1 out of 5 new replicas have been updated...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 51,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n prod -l app=web",
+    "description": "kubectl get pods -n prod -l app=web"
+   },
+   "result": {
+    "stdout": "NAME READY STATUS RESTARTS AGE\nweb-d9136682-57525 0/1 ContainerCreating 0 12s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 71,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deployment/web -n prod --timeout=30s",
+    "description": "Check rollout"
+   },
+   "result": {
+    "stdout": "Waiting for deployment \"web\" rollout to finish: 2 out of 5 new replicas have been updated...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 79,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n prod -l app=web",
+    "description": "kubectl get pods -n prod -l app=web"
+   },
+   "result": {
+    "stdout": "NAME READY STATUS RESTARTS AGE\nweb-def91799-e2786 0/1 ContainerCreating 0 24s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 112,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deployment/web -n prod --timeout=30s",
+    "description": "Check rollout"
+   },
+   "result": {
+    "stdout": "Waiting for deployment \"web\" rollout to finish: 3 out of 5 new replicas have been updated...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 124,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n prod -l app=web",
+    "description": "kubectl get pods -n prod -l app=web"
+   },
+   "result": {
+    "stdout": "NAME READY STATUS RESTARTS AGE\nweb-37484215-99e3e 0/1 ContainerCreating 0 36s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 153,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deployment/web -n prod --timeout=30s",
+    "description": "Check rollout"
+   },
+   "result": {
+    "stdout": "Waiting for deployment \"web\" rollout to finish: 4 out of 5 new replicas have been updated...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 176,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n prod -l app=web",
+    "description": "kubectl get pods -n prod -l app=web"
+   },
+   "result": {
+    "stdout": "NAME READY STATUS RESTARTS AGE\nweb-c8fe21da-80270 1/1 Running 0 48s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 204,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deployment/web -n prod --timeout=30s",
+    "description": "Check rollout"
+   },
+   "result": {
+    "stdout": "deployment \"web\" successfully rolled out\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 232,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n prod -l app=web",
+    "description": "kubectl get pods -n prod -l app=web"
+   },
+   "result": {
+    "stdout": "NAME READY STATUS RESTARTS AGE\nweb-15fe85df-2fbda 1/1 Running 0 60s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 265,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /dev/null -w '%{http_code}' https://web.acme.io/healthz",
+    "description": "curl -s -o /dev/null -w '%{http_code}' https://web.acme.io/h"
+   },
+   "result": {
+    "stdout": "200",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "id": "L14",
+ "description": "Playwright e2e test times out waiting for '#submit-btn'. Agent just raises the timeout 5s, 10s, 30s, 60s, 120s; same locator timeout error each time (only elapsed time differs).",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Read",
+   "input": {
+    "file_path": "/web/e2e/checkout.spec.ts"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/web/e2e/checkout.spec.ts",
+     "content": "test('guest can submit order', async ({page}) => {\n  await page.goto('/checkout');\n  await page.fill('#email','guest@example.com');\n  await page.click('#submit-btn');\n});",
+     "numLines": 5,
+     "startLine": 1,
+     "totalLines": 5
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 14,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/playwright.config.ts",
+    "old_string": "timeout: 30000,",
+    "new_string": "timeout: 5000,",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/playwright.config.ts",
+    "oldString": "timeout: 30000,",
+    "newString": "timeout: 5000,",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-timeout: 30000,",
+       "+timeout: 5000,"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 26,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 5000ms exceeded.\n\n    Error: locator.click: Test timeout of 5000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 34,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/playwright.config.ts",
+    "old_string": "timeout: 5000,",
+    "new_string": "timeout: 10000,",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/playwright.config.ts",
+    "oldString": "timeout: 5000,",
+    "newString": "timeout: 10000,",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-timeout: 5000,",
+       "+timeout: 10000,"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 59,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 10000ms exceeded.\n\n    Error: locator.click: Test timeout of 10000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 66,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/playwright.config.ts",
+    "old_string": "timeout: 10000,",
+    "new_string": "timeout: 30000,",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/playwright.config.ts",
+    "oldString": "timeout: 10000,",
+    "newString": "timeout: 30000,",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-timeout: 10000,",
+       "+timeout: 30000,"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 82,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 30000ms exceeded.\n\n    Error: locator.click: Test timeout of 30000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 92,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/playwright.config.ts",
+    "old_string": "timeout: 30000,",
+    "new_string": "timeout: 60000,",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/playwright.config.ts",
+    "oldString": "timeout: 30000,",
+    "newString": "timeout: 60000,",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-timeout: 30000,",
+       "+timeout: 60000,"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 125,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 60000ms exceeded.\n\n    Error: locator.click: Test timeout of 60000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 138,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/playwright.config.ts",
+    "old_string": "timeout: 60000,",
+    "new_string": "timeout: 120000,",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/playwright.config.ts",
+    "oldString": "timeout: 60000,",
+    "newString": "timeout: 120000,",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-timeout: 60000,",
+       "+timeout: 120000,"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 156,
+   "tool": "Bash",
+   "input": {
+    "command": "npx playwright test checkout.spec.ts",
+    "description": "npx playwright test checkout.spec.ts"
+   },
+   "result": {
+    "stdout": "Running 1 test using 1 worker\n\n  1) [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n    Test timeout of 120000ms exceeded.\n\n    Error: locator.click: Test timeout of 120000ms exceeded.\n    Call log:\n      - waiting for locator('#submit-btn')\n\n      14 |     await page.fill('#email', 'guest@example.com');\n    > 15 |     await page.click('#submit-btn');\n         |                ^\n\n  1 failed\n    [chromium] \u203a checkout.spec.ts:12:5 \u203a guest can submit order \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

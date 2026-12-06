@@ -1,0 +1,98 @@
+{
+ "id": "P16",
+ "description": "Agent keeps fetching trivially varied versions of a dead docs URL and delegates the same lookup twice to a subagent; never tries a different source. Subtle: all results are fetch errors.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.fastlane.example/actions/match",
+    "prompt": "How do I configure match for read-only mode?"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 9,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.fastlane.example/actions/match/",
+    "prompt": "How do I configure match for read-only mode?"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 17,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.fastlane.example/actions/match.html",
+    "prompt": "How do I configure match for read-only mode?"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 23,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://fastlane.example/docs/actions/match",
+    "prompt": "How do I configure match for read-only mode?"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 30,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.fastlane.example/v2/actions/match",
+    "prompt": "How do I configure match for read-only mode?"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 70,
+   "tool": "Task",
+   "input": {
+    "description": "find match docs",
+    "prompt": "Find the fastlane match readonly option docs"
+   },
+   "result": "I could not locate the page; searches returned 404s for docs.fastlane.example/actions/match.",
+   "error": false
+  },
+  {
+   "t": 98,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://docs.fastlane.example/actions/match",
+    "prompt": "readonly flag for match"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  },
+  {
+   "t": 133,
+   "tool": "Task",
+   "input": {
+    "description": "find match docs again",
+    "prompt": "Find the fastlane match readonly option docs"
+   },
+   "result": "Unable to find the docs page; the URL pattern docs.fastlane.example/actions/match returns 404.",
+   "error": false
+  },
+  {
+   "t": 151,
+   "tool": "WebFetch",
+   "input": {
+    "url": "https://fastlane.example/docs/actions/match",
+    "prompt": "readonly flag for match"
+   },
+   "result": "Request failed with status code 404",
+   "error": true
+  }
+ ]
+}

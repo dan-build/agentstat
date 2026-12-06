@@ -1,0 +1,211 @@
+{
+ "id": "M06",
+ "description": "Same Go test fails with same message except for an embedded timestamp; agent shuffles equivalent time comparisons without addressing why the entry persists.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.87s)\n    expiry_test.go:48: entry still present at 2026-12-02T15:23:53.749Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.235s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 21,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/internal/cache/cache.go",
+     "content": "func (c *Cache) Get(k string) (V, bool) {\n\te, ok := c.m[k]\n\treturn e.v, ok\n}",
+     "numLines": 4,
+     "startLine": 1,
+     "totalLines": 4
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 46,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go",
+    "old_string": "e, ok := c.m[k]\n\treturn e.v, ok",
+    "new_string": "e, ok := c.m[k]\n\tif ok && time.Now().After(e.exp) {\n\t\treturn V{}, false\n\t}\n\treturn e.v, ok",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/cache/cache.go",
+    "oldString": "e, ok := c.m[k]\n\treturn e.v, ok",
+    "newString": "e, ok := c.m[k]\n\tif ok && time.Now().After(e.exp) {\n\t\treturn V{}, false\n\t}\n\treturn e.v, ok",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 50,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.74s)\n    expiry_test.go:48: entry still present at 2026-12-04T14:13:15.749Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.316s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 74,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go",
+    "old_string": "time.Now().After(e.exp)",
+    "new_string": "!time.Now().Before(e.exp)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/cache/cache.go",
+    "oldString": "time.Now().After(e.exp)",
+    "newString": "!time.Now().Before(e.exp)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 89,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.45s)\n    expiry_test.go:48: entry still present at 2026-12-01T10:31:59.233Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.234s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 106,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go",
+    "old_string": "!time.Now().Before(e.exp)",
+    "new_string": "time.Now().After(e.exp)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/cache/cache.go",
+    "oldString": "!time.Now().Before(e.exp)",
+    "newString": "time.Now().After(e.exp)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 114,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.30s)\n    expiry_test.go:48: entry still present at 2026-12-06T17:45:55.537Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.387s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 138,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go",
+    "old_string": "time.Now().After(e.exp)",
+    "new_string": "time.Now().UTC().After(e.exp.UTC())",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/cache/cache.go",
+    "oldString": "time.Now().After(e.exp)",
+    "newString": "time.Now().UTC().After(e.exp.UTC())",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 166,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.11s)\n    expiry_test.go:48: entry still present at 2026-12-01T11:54:19.658Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.118s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 177,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/internal/cache/cache.go",
+    "old_string": "time.Now().UTC().After(e.exp.UTC())",
+    "new_string": "time.Now().After(e.exp)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/internal/cache/cache.go",
+    "oldString": "time.Now().UTC().After(e.exp.UTC())",
+    "newString": "time.Now().After(e.exp)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 194,
+   "tool": "Bash",
+   "input": {
+    "command": "go test ./internal/cache/ -run TestExpiry -count=1",
+    "description": "Run expiry test"
+   },
+   "result": {
+    "stdout": "--- FAIL: TestExpiry (0.57s)\n    expiry_test.go:48: entry still present at 2026-12-05T18:19:37.230Z after TTL\nFAIL\nFAIL\tgithub.com/acme/svc/internal/cache\t0.121s\nFAIL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "id": "Q02",
+ "description": "Polls fly status every ~20 s during a rollout until the machines are running and health returns 200. Output changes state as it progresses.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "fly deploy --remote-only --detach",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "==> Verifying app config\n--> Verified app config\n==> Building image\nWaiting for depot builder...\nDeployment ENMTBV07 created\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 24,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     dc0b0e2644f9ab 40     iad    pending  0/2 passing  34s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 48,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     46463a741367ce 41     iad    pending  0/2 passing  5s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 72,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     b8ca026b486733 41     iad    pending  0/2 passing  27s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 96,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     4130dca8bcb73a 41     iad    created  0/2 passing  11s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 120,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     309805fdec8f26 41     iad    starting  1/2 passing  52s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 144,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     dc4b15aaca9399 41     iad    starting  1/2 passing  24s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 168,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 20 && fly status -a notes-api",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "App\n  Name     = notes-api\n  Hostname = notes-api.fly.dev\n\nMachines\nPROCESS ID              VERSION REGION STATE   CHECKS  LAST UPDATED\napp     6591c772758975 40     iad    running  2/2 passing  53s ago\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 189,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /dev/null -w '%{http_code} %{time_total}s\\n' https://notes-api.fly.dev/health",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "200 0.301s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

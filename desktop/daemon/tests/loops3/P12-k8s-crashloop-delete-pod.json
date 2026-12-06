@@ -1,0 +1,203 @@
+{
+ "id": "P12",
+ "description": "Agent reads the same ModuleNotFoundError from logs then deletes the pod hoping for a different result; the image/requirements are never fixed. Spread across status/logs/delete.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                           READY   STATUS             RESTARTS      AGE\nledger-805fdec8f-26cdc   0/1     CrashLoopBackOff   4 (180s ago)   16m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 20,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments deploy/ledger --tail=20",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Traceback (most recent call last):\n  File \"/app/main.py\", line 4, in <module>\n    import orjson\nModuleNotFoundError: No module named 'orjson'\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 28,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "pod \"ledger-15aaca939-9bb65\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                           READY   STATUS             RESTARTS      AGE\nledger-91c772758-9750c   0/1     CrashLoopBackOff   7 (89s ago)   17m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 62,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments deploy/ledger --tail=20",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Traceback (most recent call last):\n  File \"/app/main.py\", line 4, in <module>\n    import orjson\nModuleNotFoundError: No module named 'orjson'\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 85,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "pod \"ledger-5db00e4b2-b65ea\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 98,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl describe pod -n payments -l app=ledger | tail -12",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "  Warning  BackOff  1m40s  kubelet  Back-off restarting failed container\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 101,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                           READY   STATUS             RESTARTS      AGE\nledger-0fa848b4e-d51f0   0/1     CrashLoopBackOff   5 (181s ago)   9m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 116,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments deploy/ledger --tail=20",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Traceback (most recent call last):\n  File \"/app/main.py\", line 4, in <module>\n    import orjson\nModuleNotFoundError: No module named 'orjson'\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 130,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "pod \"ledger-b2f206352-3f3a5\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 152,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                           READY   STATUS             RESTARTS      AGE\nledger-a1e4e1054-c529e   0/1     CrashLoopBackOff   4 (200s ago)   19m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 155,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments deploy/ledger --tail=20",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Traceback (most recent call last):\n  File \"/app/main.py\", line 4, in <module>\n    import orjson\nModuleNotFoundError: No module named 'orjson'\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 158,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "pod \"ledger-edbfc2e46-db9c6\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

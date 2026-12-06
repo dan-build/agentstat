@@ -1,0 +1,240 @@
+{
+ "id": "Q17",
+ "description": "Writes several new docs pages, each followed by a nav edit and mkdocs build; warnings differ and disappear in the last build.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Glob",
+   "input": {
+    "pattern": "docs/**/*.md"
+   },
+   "result": {
+    "filenames": [
+     "docs/index.md",
+     "docs/install.md",
+     "docs/config.md"
+    ],
+    "durationMs": 21,
+    "numFiles": 3,
+    "truncated": false
+   },
+   "error": false
+  },
+  {
+   "t": 3,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/proj/mkdocs.yml"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/proj/mkdocs.yml",
+     "content": "nav:\n  - Home: index.md\n  - Install: install.md\n",
+     "numLines": 4,
+     "startLine": 1,
+     "totalLines": 4
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 19,
+   "tool": "Write",
+   "input": {
+    "file_path": "/home/dev/proj/docs/config.md",
+    "content": "# Config\n\nParagraph 0 about config.\nParagraph 1 about config.\nParagraph 2 about config.\nParagraph 3 about config.\nParagraph 4 about config.\nParagraph 5 about config."
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/home/dev/proj/docs/config.md",
+    "content": "# Config\n\nParagraph 0 about config.\nParagraph 1 about config.\nParagraph 2 about config.\nParagraph 3 about config.\nParagraph 4 about config.\nParagraph 5 about config.",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 32,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/proj/mkdocs.yml",
+    "old_string": "nav:\n",
+    "new_string": "nav:\n  - Config: config.md\n",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/proj/mkdocs.yml",
+    "oldString": "nav:\n",
+    "newString": "nav:\n  - Config: config.md\n",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "mkdocs build --strict",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "INFO    -  Cleaning site directory\nINFO    -  Building documentation to directory: /home/dev/proj/site\nWARNING -  Doc file 'index.md' contains a link 'cli.md#x', but the anchor 'x' does not exist\nINFO    -  Documentation built in 2.65 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 62,
+   "tool": "Write",
+   "input": {
+    "file_path": "/home/dev/proj/docs/cli.md",
+    "content": "# Cli\n\nParagraph 0 about cli.\nParagraph 1 about cli.\nParagraph 2 about cli.\nParagraph 3 about cli.\nParagraph 4 about cli.\nParagraph 5 about cli."
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/home/dev/proj/docs/cli.md",
+    "content": "# Cli\n\nParagraph 0 about cli.\nParagraph 1 about cli.\nParagraph 2 about cli.\nParagraph 3 about cli.\nParagraph 4 about cli.\nParagraph 5 about cli.",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 88,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/proj/mkdocs.yml",
+    "old_string": "nav:\n",
+    "new_string": "nav:\n  - Cli: cli.md\n",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/proj/mkdocs.yml",
+    "oldString": "nav:\n",
+    "newString": "nav:\n  - Cli: cli.md\n",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 99,
+   "tool": "Bash",
+   "input": {
+    "command": "mkdocs build --strict",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "INFO    -  Cleaning site directory\nINFO    -  Building documentation to directory: /home/dev/proj/site\nWARNING -  Doc file 'index.md' contains a link 'faq.md#x', but the anchor 'x' does not exist\nINFO    -  Documentation built in 2.56 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 122,
+   "tool": "Write",
+   "input": {
+    "file_path": "/home/dev/proj/docs/faq.md",
+    "content": "# Faq\n\nParagraph 0 about faq.\nParagraph 1 about faq.\nParagraph 2 about faq.\nParagraph 3 about faq.\nParagraph 4 about faq.\nParagraph 5 about faq."
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/home/dev/proj/docs/faq.md",
+    "content": "# Faq\n\nParagraph 0 about faq.\nParagraph 1 about faq.\nParagraph 2 about faq.\nParagraph 3 about faq.\nParagraph 4 about faq.\nParagraph 5 about faq.",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 145,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/proj/mkdocs.yml",
+    "old_string": "nav:\n",
+    "new_string": "nav:\n  - Faq: faq.md\n",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/proj/mkdocs.yml",
+    "oldString": "nav:\n",
+    "newString": "nav:\n  - Faq: faq.md\n",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 171,
+   "tool": "Bash",
+   "input": {
+    "command": "mkdocs build --strict",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "INFO    -  Cleaning site directory\nINFO    -  Building documentation to directory: /home/dev/proj/site\nWARNING -  Doc file 'index.md' contains a link 'troubleshooting.md#x', but the anchor 'x' does not exist\nINFO    -  Documentation built in 1.98 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 193,
+   "tool": "Write",
+   "input": {
+    "file_path": "/home/dev/proj/docs/troubleshooting.md",
+    "content": "# Troubleshooting\n\nParagraph 0 about troubleshooting.\nParagraph 1 about troubleshooting.\nParagraph 2 about troubleshooting.\nParagraph 3 about troubleshooting.\nParagraph 4 about troubleshooting.\nParagraph 5 about troubleshooting."
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/home/dev/proj/docs/troubleshooting.md",
+    "content": "# Troubleshooting\n\nParagraph 0 about troubleshooting.\nParagraph 1 about troubleshooting.\nParagraph 2 about troubleshooting.\nParagraph 3 about troubleshooting.\nParagraph 4 about troubleshooting.\nParagraph 5 about troubleshooting.",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 214,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/proj/mkdocs.yml",
+    "old_string": "nav:\n",
+    "new_string": "nav:\n  - Troubleshooting: troubleshooting.md\n",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/proj/mkdocs.yml",
+    "oldString": "nav:\n",
+    "newString": "nav:\n  - Troubleshooting: troubleshooting.md\n",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 227,
+   "tool": "Bash",
+   "input": {
+    "command": "mkdocs build --strict",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "INFO    -  Cleaning site directory\nINFO    -  Building documentation to directory: /home/dev/proj/site\nINFO    -  Documentation built in 0.35 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}
