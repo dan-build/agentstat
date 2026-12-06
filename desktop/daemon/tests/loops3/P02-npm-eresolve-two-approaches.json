@@ -1,0 +1,158 @@
+{
+ "id": "P02",
+ "description": "Agent alternates between plain install and --force/--legacy-peer-deps, both hit the same ERESOLVE; never changes react version or package.json.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0",
+    "description": "Install datepicker"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! \nnpm ERR! While resolving: react-datepicker@4.21.0\nnpm ERR! Found: react@18.2.0\nnpm ERR! node_modules/react\nnpm ERR!   react@\"^18.2.0\" from the root project\nnpm ERR! \nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-19T22_53_25_220Z-debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 16,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0 --force",
+    "description": "Retry install"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! Conflicting peer dependency: react@17.0.2\nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-16-398257_debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 36,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0",
+    "description": "Install datepicker"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! \nnpm ERR! While resolving: react-datepicker@4.21.0\nnpm ERR! Found: react@18.2.0\nnpm ERR! node_modules/react\nnpm ERR!   react@\"^18.2.0\" from the root project\nnpm ERR! \nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-12T21_33_17_769Z-debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 54,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker --legacy-peer-deps --no-audit",
+    "description": "Retry install"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! Conflicting peer dependency: react@17.0.2\nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-14-637703_debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0",
+    "description": "Install datepicker"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! \nnpm ERR! While resolving: react-datepicker@4.21.0\nnpm ERR! Found: react@18.2.0\nnpm ERR! node_modules/react\nnpm ERR!   react@\"^18.2.0\" from the root project\nnpm ERR! \nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-16T10_32_43_774Z-debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 95,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0 --force",
+    "description": "Retry install"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! Conflicting peer dependency: react@17.0.2\nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-19-513358_debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 125,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0",
+    "description": "Install datepicker"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! \nnpm ERR! While resolving: react-datepicker@4.21.0\nnpm ERR! Found: react@18.2.0\nnpm ERR! node_modules/react\nnpm ERR!   react@\"^18.2.0\" from the root project\nnpm ERR! \nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-13T20_17_12_473Z-debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker --legacy-peer-deps --no-audit",
+    "description": "Retry install"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! Conflicting peer dependency: react@17.0.2\nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-19-993451_debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 158,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0",
+    "description": "Install datepicker"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! \nnpm ERR! While resolving: react-datepicker@4.21.0\nnpm ERR! Found: react@18.2.0\nnpm ERR! node_modules/react\nnpm ERR!   react@\"^18.2.0\" from the root project\nnpm ERR! \nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-12T12_15_17_927Z-debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 181,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install react-datepicker@4.21.0 --force",
+    "description": "Retry install"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "npm ERR! code ERESOLVE\nnpm ERR! ERESOLVE could not resolve\nnpm ERR! Conflicting peer dependency: react@17.0.2\nnpm ERR! A complete log of this run can be found in: /home/dev/.npm/_logs/2024-03-11-160394_debug-0.log",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

@@ -74,6 +74,14 @@ pub fn translate(m: &crate::claude::Mapper, v: &Value) -> Vec<Value> {
             if let Some(i) = v.get("is_interrupt").and_then(Value::as_bool) {
                 p["is_interrupt"] = json!(i);
             }
+            // For loops: what was called and what came back (never forwarded).
+            for (from, to) in
+                [("tool_input", "tool_input"), ("tool_output", "tool_response"), ("error_message", "error")]
+            {
+                if let Some(x) = v.get(from) {
+                    p[to] = x.clone();
+                }
+            }
             out.push(p);
             // A late tool after the editor's turn stopped: shown, and over again.
             if !in_turn && prompted {

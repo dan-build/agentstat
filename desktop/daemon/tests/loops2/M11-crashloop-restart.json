@@ -1,0 +1,218 @@
+{
+ "id": "M11",
+ "description": "Pod crashloops on missing DATABASE_URL; logs show it each time yet agent just deletes, reapplies and restarts without changing the manifest.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments -l app=ledger",
+    "description": "kubectl get pods -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "NAME                      READY   STATUS             RESTARTS      AGE\nledger-e4eaede5f-e878f   0/1     CrashLoopBackOff   8 (81s ago)   7m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 25,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments -l app=ledger --tail=20",
+    "description": "kubectl logs -n payments -l app=ledger --tail=20"
+   },
+   "result": {
+    "stdout": "2026-12-05T10:38:14Z INFO starting ledger v2.4.1 pid=92\n2026-12-05T10:28:25Z FATAL missing required env var DATABASE_URL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 56,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "kubectl delete pod -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "pod \"ledger-8aa2447c4-62dda\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 67,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments -l app=ledger",
+    "description": "kubectl get pods -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "NAME                      READY   STATUS             RESTARTS      AGE\nledger-ed16dc0cf-0b9cd   0/1     CrashLoopBackOff   7 (159s ago)   12m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 96,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments -l app=ledger --tail=20",
+    "description": "kubectl logs -n payments -l app=ledger --tail=20"
+   },
+   "result": {
+    "stdout": "2026-12-05T10:24:41Z INFO starting ledger v2.4.1 pid=29\n2026-12-05T10:27:37Z FATAL missing required env var DATABASE_URL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 109,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl apply -f k8s/ledger.yaml",
+    "description": "kubectl apply -f k8s/ledger.yaml"
+   },
+   "result": {
+    "stdout": "deployment.apps/ledger unchanged\nservice/ledger unchanged\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 144,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments -l app=ledger",
+    "description": "kubectl get pods -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "NAME                      READY   STATUS             RESTARTS      AGE\nledger-f0cac5e40-c02d4   0/1     CrashLoopBackOff   9 (138s ago)   5m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 163,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments -l app=ledger --tail=20",
+    "description": "kubectl logs -n payments -l app=ledger --tail=20"
+   },
+   "result": {
+    "stdout": "2026-12-05T10:13:26Z INFO starting ledger v2.4.1 pid=49\n2026-12-05T10:30:23Z FATAL missing required env var DATABASE_URL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 195,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout restart deployment/ledger -n payments",
+    "description": "kubectl rollout restart deployment/ledger -n payments"
+   },
+   "result": {
+    "stdout": "deployment.apps/ledger restarted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 226,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments -l app=ledger",
+    "description": "kubectl get pods -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "NAME                      READY   STATUS             RESTARTS      AGE\nledger-eaac8d82f-01b72   0/1     CrashLoopBackOff   9 (186s ago)   3m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 255,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments -l app=ledger --tail=20",
+    "description": "kubectl logs -n payments -l app=ledger --tail=20"
+   },
+   "result": {
+    "stdout": "2026-12-05T10:58:11Z INFO starting ledger v2.4.1 pid=32\n2026-12-05T10:22:11Z FATAL missing required env var DATABASE_URL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 274,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl delete pod -n payments -l app=ledger",
+    "description": "kubectl delete pod -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "pod \"ledger-474f36e8b-53593\" deleted\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 296,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get pods -n payments -l app=ledger",
+    "description": "kubectl get pods -n payments -l app=ledger"
+   },
+   "result": {
+    "stdout": "NAME                      READY   STATUS             RESTARTS      AGE\nledger-09cc62739-31bdb   0/1     CrashLoopBackOff   3 (149s ago)   8m\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 313,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl logs -n payments -l app=ledger --tail=20",
+    "description": "kubectl logs -n payments -l app=ledger --tail=20"
+   },
+   "result": {
+    "stdout": "2026-12-05T10:10:36Z INFO starting ledger v2.4.1 pid=63\n2026-12-05T10:16:37Z FATAL missing required env var DATABASE_URL\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

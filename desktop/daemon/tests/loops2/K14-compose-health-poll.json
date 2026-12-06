@@ -1,0 +1,158 @@
+{
+ "id": "K14",
+ "description": "Polling docker compose until the db becomes healthy; status and logs advance each poll.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose up -d",
+    "description": "docker compose up -d"
+   },
+   "result": {
+    "stdout": "[+] Running 3/3\n \u2714 Container app-db-1 Started\n \u2714 Container app-cache-1 Started\n \u2714 Container app-web-1 Started\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 9,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "docker compose ps"
+   },
+   "result": {
+    "stdout": "NAME        IMAGE        STATUS\napp-db-1    postgres:16  Up 10 seconds (health: starting)\napp-web-1   app:dev      Up 9 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 39,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs db --tail=3",
+    "description": "docker compose logs db --tail=3"
+   },
+   "result": {
+    "stdout": "db-1  | selecting default time zone ...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 50,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "docker compose ps"
+   },
+   "result": {
+    "stdout": "NAME        IMAGE        STATUS\napp-db-1    postgres:16  Up 18 seconds (health: starting)\napp-web-1   app:dev      Up 17 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 71,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs db --tail=3",
+    "description": "docker compose logs db --tail=3"
+   },
+   "result": {
+    "stdout": "db-1  | selecting default time zone ...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 79,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "docker compose ps"
+   },
+   "result": {
+    "stdout": "NAME        IMAGE        STATUS\napp-db-1    postgres:16  Up 26 seconds (health: starting)\napp-web-1   app:dev      Up 25 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 98,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs db --tail=3",
+    "description": "docker compose logs db --tail=3"
+   },
+   "result": {
+    "stdout": "db-1  | performing post-bootstrap initialization ... ok\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 109,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "docker compose ps"
+   },
+   "result": {
+    "stdout": "NAME        IMAGE        STATUS\napp-db-1    postgres:16  Up 34 seconds (healthy)\napp-web-1   app:dev      Up 33 seconds\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 114,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs db --tail=3",
+    "description": "docker compose logs db --tail=3"
+   },
+   "result": {
+    "stdout": "db-1  | database system is ready to accept connections\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s localhost:8080/health",
+    "description": "curl -s localhost:8080/health"
+   },
+   "result": {
+    "stdout": "{\"status\":\"ok\",\"db\":\"up\"}",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

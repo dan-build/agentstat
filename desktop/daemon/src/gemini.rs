@@ -29,7 +29,14 @@ pub fn translate(v: &Value) -> Vec<Value> {
                 .get("tool_response")
                 .and_then(|r| r.get("error"))
                 .is_some_and(|e| !e.is_null() && e.as_str() != Some(""));
-            vec![tool(if failed { "PostToolUseFailure" } else { "PostToolUse" })]
+            let mut p = tool(if failed { "PostToolUseFailure" } else { "PostToolUse" });
+            // For loops: what was called and what came back (never forwarded).
+            for k in ["tool_input", "tool_response"] {
+                if let Some(x) = v.get(k) {
+                    p[k] = x.clone();
+                }
+            }
+            vec![p]
         }
         "AfterAgent" => vec![base("Stop")],
         "SessionEnd" => vec![base("SessionEnd")],
@@ -169,5 +176,29 @@ mod tests {
         }
         assert_eq!(m.map_hook(&hook("Notification", json!({"notification_type": "Other"})), 1.0), vec![]);
         assert_eq!(m.map_hook(&json!({"hook_event_name": "BeforeAgent"}), 1.0), vec![]);
+    }
+
+    #[test]
+    fn the_same_shell_failure_three_times_is_a_loop() {
+        let mut m = Mapper::new(Tool::Gemini);
+        let run = |m: &mut Mapper, t: f64| {
+            let call = json!({"tool_name": "run_shell_command", "tool_input": {"command": "npm test"}});
+            m.map_hook(&hook("BeforeTool", call), t);
+            let done = json!({"tool_name": "run_shell_command", "tool_input": {"command": "npm test"},
+                "tool_response": {"llmContent": "FAIL src/cart.test.ts: expected 2 items, got 3", "error": "exit 1"}});
+            m.map_hook(&hook("AfterTool", done), t + 1_000.0)
+        };
+        m.map_hook(&hook("BeforeAgent", json!({})), 0.0);
+        run(&mut m, 1_000.0);
+        run(&mut m, 20_000.0);
+        let third = run(&mut m, 40_000.0);
+        let said: Vec<_> = third
+            .into_iter()
+            .filter_map(|o| match o {
+                Output::Attention { reason, message, .. } => Some((reason, message)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(said, vec![(Reason::Looping, "npm test failed the same way 3 times".to_string())]);
     }
 }

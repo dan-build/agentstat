@@ -1,0 +1,521 @@
+{
+ "id": "H07",
+ "description": "Long refactor of a Python module: 15 edits to the same file at different places (renaming a class and its usages), with two builds in between that pass lint and a final pytest.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Read",
+   "input": {
+    "file_path": "/srv/billing/invoice.py"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/srv/billing/invoice.py",
+     "content": "class Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\nclass Inv: ...\n",
+     "numLines": 21,
+     "startLine": 1,
+     "totalLines": 21
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 7,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.create(",
+    "new_string": "Invoice.create(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.create(",
+    "newString": "Invoice.create(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.create(",
+       "+Invoice.create("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 18,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.void(",
+    "new_string": "Invoice.void(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.void(",
+    "newString": "Invoice.void(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.void(",
+       "+Invoice.void("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 33,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.pay(",
+    "new_string": "Invoice.pay(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.pay(",
+    "newString": "Invoice.pay(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.pay(",
+       "+Invoice.pay("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 39,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.refund(",
+    "new_string": "Invoice.refund(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.refund(",
+    "newString": "Invoice.refund(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.refund(",
+       "+Invoice.refund("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 53,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.total(",
+    "new_string": "Invoice.total(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.total(",
+    "newString": "Invoice.total(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.total(",
+       "+Invoice.total("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 62,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.tax(",
+    "new_string": "Invoice.tax(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.tax(",
+    "newString": "Invoice.tax(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.tax(",
+       "+Invoice.tax("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 68,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.lines(",
+    "new_string": "Invoice.lines(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.lines(",
+    "newString": "Invoice.lines(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.lines(",
+       "+Invoice.lines("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "ruff check billing/invoice.py",
+    "description": "ruff check billing/invoice.py"
+   },
+   "result": {
+    "stdout": "billing/invoice.py:62:9: F821 Undefined name `Inv`\nFound 8 errors.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 85,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.from_row(",
+    "new_string": "Invoice.from_row(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.from_row(",
+    "newString": "Invoice.from_row(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.from_row(",
+       "+Invoice.from_row("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 97,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.to_dict(",
+    "new_string": "Invoice.to_dict(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.to_dict(",
+    "newString": "Invoice.to_dict(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.to_dict(",
+       "+Invoice.to_dict("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 104,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.validate(",
+    "new_string": "Invoice.validate(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.validate(",
+    "newString": "Invoice.validate(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.validate(",
+       "+Invoice.validate("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 113,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.render(",
+    "new_string": "Invoice.render(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.render(",
+    "newString": "Invoice.render(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.render(",
+       "+Invoice.render("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 120,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.send(",
+    "new_string": "Invoice.send(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.send(",
+    "newString": "Invoice.send(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.send(",
+       "+Invoice.send("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 125,
+   "tool": "Bash",
+   "input": {
+    "command": "ruff check billing/invoice.py",
+    "description": "ruff check billing/invoice.py"
+   },
+   "result": {
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 139,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.archive(",
+    "new_string": "Invoice.archive(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.archive(",
+    "newString": "Invoice.archive(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.archive(",
+       "+Invoice.archive("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 151,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.clone(",
+    "new_string": "Invoice.clone(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.clone(",
+    "newString": "Invoice.clone(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.clone(",
+       "+Invoice.clone("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 157,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/srv/billing/invoice.py",
+    "old_string": "Inv.diff(",
+    "new_string": "Invoice.diff(",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/srv/billing/invoice.py",
+    "oldString": "Inv.diff(",
+    "newString": "Invoice.diff(",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-Inv.diff(",
+       "+Invoice.diff("
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 165,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/billing -q",
+    "description": "pytest tests/billing -q"
+   },
+   "result": {
+    "stdout": "................................                                         [100%]\n32 passed in 2.78s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

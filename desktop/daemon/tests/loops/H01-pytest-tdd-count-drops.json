@@ -1,0 +1,255 @@
+{
+ "id": "H01",
+ "description": "Python TDD: implementing a parser; each pytest run has fewer failures with different failing test names, ending in all green.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Write",
+   "input": {
+    "file_path": "/lib/tests/test_parser.py",
+    "content": "def test_empty(): ...\n# 8 tests"
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/lib/tests/test_parser.py",
+    "content": "def test_empty(): ...\n# 8 tests",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py FFFFFFFF\n\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_empty - NameError: parse\nFAILED tests/test_parser.py::test_int - NameError\nFAILED tests/test_parser.py::test_str - NameError\nFAILED tests/test_parser.py::test_list - NameError\nFAILED tests/test_parser.py::test_nested - NameError\nFAILED tests/test_parser.py::test_escape - NameError\nFAILED tests/test_parser.py::test_ws - NameError\nFAILED tests/test_parser.py::test_err - NameError\n========== 8 failed, 0 passed in 0.21s ==========\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 35,
+   "tool": "Write",
+   "input": {
+    "file_path": "/lib/parser.py",
+    "content": "def parse(s):\n    return None"
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/lib/parser.py",
+    "content": "def parse(s):\n    return None",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 40,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py FFFFFFF.\n\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_int - assert None == 1\nFAILED tests/test_parser.py::test_str - assert None == 'a'\nFAILED tests/test_parser.py::test_list - assert None == [1]\nFAILED tests/test_parser.py::test_nested - assert None\nFAILED tests/test_parser.py::test_escape - assert None\nFAILED tests/test_parser.py::test_ws - assert None\nFAILED tests/test_parser.py::test_err - Failed: DID NOT RAISE\n========== 7 failed, 1 passed in 0.19s ==========\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 80,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/lib/parser.py",
+    "old_string": "    return None",
+    "new_string": "    s=s.strip()\n    if not s: return None\n    if s.isdigit(): return int(s)\n    return s",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/lib/parser.py",
+    "oldString": "    return None",
+    "newString": "    s=s.strip()\n    if not s: return None\n    if s.isdigit(): return int(s)\n    return s",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 4,
+      "lines": [
+       "-    return None",
+       "+    s=s.strip()",
+       "+    if not s: return None",
+       "+    if s.isdigit(): return int(s)",
+       "+    return s"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 85,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py FFFF....\n\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_list - assert '[1]' == [1]\nFAILED tests/test_parser.py::test_nested - assert '[[1]]'\nFAILED tests/test_parser.py::test_escape - assert 'a\\\\n' == 'a\\n'\nFAILED tests/test_parser.py::test_err - Failed: DID NOT RAISE\n========== 4 failed, 4 passed in 0.22s ==========\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 135,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/lib/parser.py",
+    "old_string": "    return s",
+    "new_string": "    if s.startswith('['):\n        return [parse(x) for x in s[1:-1].split(',') if x]\n    return s",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/lib/parser.py",
+    "oldString": "    return s",
+    "newString": "    if s.startswith('['):\n        return [parse(x) for x in s[1:-1].split(',') if x]\n    return s",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 3,
+      "lines": [
+       "-    return s",
+       "+    if s.startswith('['):",
+       "+        return [parse(x) for x in s[1:-1].split(',') if x]",
+       "+    return s"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 140,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py FF......\n\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_escape - assert 'a\\\\n' == 'a\\n'\nFAILED tests/test_parser.py::test_err - Failed: DID NOT RAISE\n========== 2 failed, 6 passed in 0.20s ==========\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 175,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/lib/parser.py",
+    "old_string": "    if s.startswith('['):",
+    "new_string": "    s=s.replace('\\\\n','\\n')\n    if s.startswith('['):",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/lib/parser.py",
+    "oldString": "    if s.startswith('['):",
+    "newString": "    s=s.replace('\\\\n','\\n')\n    if s.startswith('['):",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 2,
+      "lines": [
+       "-    if s.startswith('['):",
+       "+    s=s.replace('\\\\n','\\n')",
+       "+    if s.startswith('['):"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 180,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py F.......\n\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_err - Failed: DID NOT RAISE\n========== 1 failed, 7 passed in 0.23s ==========\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 210,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/lib/parser.py",
+    "old_string": "    if not s: return None",
+    "new_string": "    if not s: return None\n    if s.count('[')!=s.count(']'): raise ParseError(s)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/lib/parser.py",
+    "oldString": "    if not s: return None",
+    "newString": "    if not s: return None\n    if s.count('[')!=s.count(']'): raise ParseError(s)",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 2,
+      "lines": [
+       "-    if not s: return None",
+       "+    if not s: return None",
+       "+    if s.count('[')!=s.count(']'): raise ParseError(s)"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 215,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -q",
+    "description": "pytest tests/test_parser.py -q"
+   },
+   "result": {
+    "stdout": "============================= test session starts ==============================\ncollected 8 items\n\ntests/test_parser.py ........\n\n============================== 8 passed in 0.21s ===============================\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

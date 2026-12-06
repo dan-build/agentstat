@@ -1,0 +1,158 @@
+{
+ "id": "H03",
+ "description": "Agent polls `gh run view` every ~30s waiting for CI. Output is identical (in progress) for several polls, then the run completes successfully.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "git push -u origin ci-fix-flaky",
+    "description": "git push -u origin ci-fix-flaky"
+   },
+   "result": {
+    "stdout": "To github.com:acme/web.git\n * [new branch]      ci-fix-flaky -> ci-fix-flaky\nbranch 'ci-fix-flaky' set up to track 'origin/ci-fix-flaky'.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 10,
+   "tool": "Bash",
+   "input": {
+    "command": "gh run list --branch ci-fix-flaky --limit 1",
+    "description": "gh run list --branch ci-fix-flaky --limit 1"
+   },
+   "result": {
+    "stdout": "in_progress\tfix flaky timer test\tci\tci-fix-flaky\tpull_request\t11482930211\t14s\t2026-12-06T10:02:11Z\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 1 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 2 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 106,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 3 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 136,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 4 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 166,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 5 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 200,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "Refreshing run status every 3 seconds. Press Ctrl+C to quit.\n\n* ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 6 minutes ago\n\nJOBS\n* build (ID 31873) \n  \u2713 Set up job\n  \u2713 Checkout\n  * Run npm test\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 231,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 30; gh run view 11482930211",
+    "description": "sleep 30; gh run view 11482930211"
+   },
+   "result": {
+    "stdout": "\u2713 ci-fix-flaky (ci) \u00b7 11482930211\nTriggered via pull_request about 4 minutes ago\n\nJOBS\n\u2713 build in 3m41s (ID 31873)\n\nFor more information about a job, try: gh run view --job=<job-id>\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 236,
+   "tool": "Bash",
+   "input": {
+    "command": "gh pr checks",
+    "description": "gh pr checks"
+   },
+   "result": {
+    "stdout": "build\tpass\t3m41s\thttps://github.com/acme/web/actions/runs/11482930211\nlint\tpass\t41s\thttps://github.com/acme/web/actions/runs/11482930212\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

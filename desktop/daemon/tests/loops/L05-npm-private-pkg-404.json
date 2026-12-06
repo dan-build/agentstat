@@ -1,0 +1,146 @@
+{
+ "id": "L05",
+ "description": "npm install fails with E404 for a private @acme package. Cache clean, node_modules removal, lockfile removal and registry flags change nothing; same 404 each time.",
+ "loop": true,
+ "alert_by": 8,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Read",
+   "input": {
+    "file_path": "/web/package.json"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/web/package.json",
+     "content": "{\n \"dependencies\": {\n  \"@acme/ui-kit\": \"^3.2.0\",\n  \"react\": \"^18.3.1\"\n }\n}",
+     "numLines": 6,
+     "startLine": 1,
+     "totalLines": 6
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 20,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install",
+    "description": "npm install"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_17_37_564Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 41,
+   "tool": "Bash",
+   "input": {
+    "command": "npm cache clean --force && npm install",
+    "description": "npm cache clean --force && npm install"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_16_15_913Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 56,
+   "tool": "Bash",
+   "input": {
+    "command": "rm -rf node_modules && npm install",
+    "description": "rm -rf node_modules && npm install"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_19_49_349Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 68,
+   "tool": "Bash",
+   "input": {
+    "command": "rm -rf node_modules package-lock.json && npm install",
+    "description": "rm -rf node_modules package-lock.json && npm install"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_18_19_637Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 93,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install --registry=https://registry.npmjs.org/",
+    "description": "npm install --registry=https://registry.npmjs.org/"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_16_46_559Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 112,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install --force",
+    "description": "npm install --force"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_18_04_220Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 138,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install --no-audit --no-fund",
+    "description": "npm install --no-audit --no-fund"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_17_10_875Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 158,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install --prefer-online",
+    "description": "npm install --prefer-online"
+   },
+   "result": {
+    "stdout": "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@acme%2fui-kit - Not found\nnpm error 404\nnpm error 404  '@acme/ui-kit@^3.2.0' is not in this registry.\nnpm error A complete log of this run can be found in: /Users/dev/.npm/_logs/2026-12-06T10_15_59_600Z-debug-0.log\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

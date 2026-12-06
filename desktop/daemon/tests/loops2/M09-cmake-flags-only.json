@@ -1,0 +1,143 @@
+{
+ "id": "M09",
+ "description": "Same undefined reference linker error; agent only varies cmake --build flags (-j, --verbose, --clean-first, --target) and never inspects dsp library linking.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build -j8",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 14,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build -j1",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 32,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build --verbose",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 36,
+   "tool": "Bash",
+   "input": {
+    "command": "ctest --test-dir build -j8 --output-on-failure",
+    "description": "ctest --test-dir build -j8 --output-on-failure"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "Test project /repo/build\nNo tests were found!!!\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 65,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build -j4 --clean-first",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 67,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build --target engine_tests -j8",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 102,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build -j8 -- VERBOSE=1",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 116,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build -j2 --verbose",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 141,
+   "tool": "Bash",
+   "input": {
+    "command": "cmake --build build --target engine_tests --verbose",
+    "description": "Build"
+   },
+   "result": {
+    "stdout": "[ 91%] Linking CXX executable bin/engine_tests\n/usr/bin/ld: libengine.a(mixer.cpp.o): in function `Mixer::process(float*, int)':\nmixer.cpp:40: undefined reference to `dsp::fft_forward(float*, int)'\ncollect2: error: ld returned 1 exit status\nmake[2]: *** [tests/CMakeFiles/engine_tests.dir/build.make:112: bin/engine_tests] Error 1\nmake[1]: *** [CMakeFiles/Makefile2:211: tests/CMakeFiles/engine_tests.dir/all] Error 2\nmake: *** [Makefile:136: all] Error 2\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

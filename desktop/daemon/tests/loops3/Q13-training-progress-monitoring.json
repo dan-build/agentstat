@@ -1,0 +1,173 @@
+{
+ "id": "Q13",
+ "description": "Waits with sleep and tails the training log; epoch, loss and throughput change each time and loss decreases, with periodic GPU checks.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "nohup python train.py --epochs 6 > train.log 2>&1 & echo $!",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "22952\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 125,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 1/6 step 1250/7500 loss 2.328 lr 2.57e-04 3036 tok/s\n[14:49:21] eval_loss 2.408\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 250,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 2/6 step 2500/7500 loss 1.862 lr 2.14e-04 2762 tok/s\n[23:37:37] eval_loss 1.942\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 259,
+   "tool": "Bash",
+   "input": {
+    "command": "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "93 %, 19895 MiB\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 384,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 3/6 step 3750/7500 loss 1.490 lr 1.71e-04 3061 tok/s\n[23:33:58] eval_loss 1.570\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 509,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 4/6 step 5000/7500 loss 1.192 lr 1.29e-04 3000 tok/s\n[20:42:12] eval_loss 1.272\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 518,
+   "tool": "Bash",
+   "input": {
+    "command": "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "99 %, 19280 MiB\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 643,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 5/6 step 6250/7500 loss 0.954 lr 8.57e-05 2413 tok/s\n[13:40:15] eval_loss 1.034\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 768,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 120; tail -3 train.log",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "epoch 6/6 step 7500/7500 loss 0.763 lr 4.29e-05 2676 tok/s\n[23:47:15] eval_loss 0.843\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 777,
+   "tool": "Bash",
+   "input": {
+    "command": "nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "97 %, 18240 MiB\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 799,
+   "tool": "Bash",
+   "input": {
+    "command": "ls -la checkpoints/",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "total 28G\n-rw-r--r-- 1 ml ml 14G ckpt-epoch6.pt\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

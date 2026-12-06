@@ -1,0 +1,227 @@
+{
+ "id": "Q04",
+ "description": "Repeated cargo build plus hyperfine after each optimisation edit; mean time falls from ~412 ms to ~122 ms.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     412.3 ms \u00b1   8.8 ms    [User: 371.1 ms, System: 8.6 ms]\n  Range (min \u2026 max):   403.3 ms \u2026 426.3 ms    12 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 25,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "Vec::new()",
+    "new_string": "Vec::with_capacity(1024)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "Vec::new()",
+    "newString": "Vec::with_capacity(1024)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 71,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     398.7 ms \u00b1   7.7 ms    [User: 358.8 ms, System: 3.4 ms]\n  Range (min \u2026 max):   389.7 ms \u2026 412.7 ms    10 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 98,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "s.chars().nth(i)",
+    "new_string": "bytes[i] as char",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "s.chars().nth(i)",
+    "newString": "bytes[i] as char",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 134,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     301.2 ms \u00b1   4.5 ms    [User: 271.1 ms, System: 4.9 ms]\n  Range (min \u2026 max):   292.2 ms \u2026 315.2 ms    12 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 141,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "String::from(tok)",
+    "new_string": "tok.to_owned()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "String::from(tok)",
+    "newString": "tok.to_owned()",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 192,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     288.9 ms \u00b1   7.0 ms    [User: 260.0 ms, System: 8.5 ms]\n  Range (min \u2026 max):   279.9 ms \u2026 302.9 ms    11 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 220,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "HashMap::new()",
+    "new_string": "FxHashMap::default()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "HashMap::new()",
+    "newString": "FxHashMap::default()",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 277,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     190.4 ms \u00b1   8.1 ms    [User: 171.4 ms, System: 4.6 ms]\n  Range (min \u2026 max):   181.4 ms \u2026 204.4 ms    12 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 291,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "collect::<Vec<_>>()",
+    "new_string": "collect_into(&mut buf)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "collect::<Vec<_>>()",
+    "newString": "collect_into(&mut buf)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 336,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     187.1 ms \u00b1   8.8 ms    [User: 168.4 ms, System: 3.8 ms]\n  Range (min \u2026 max):   178.1 ms \u2026 201.1 ms    11 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 341,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/rs-parser/src/lex.rs",
+    "old_string": "lines().map",
+    "new_string": "memchr_lines().map",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/rs-parser/src/lex.rs",
+    "oldString": "lines().map",
+    "newString": "memchr_lines().map",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 392,
+   "tool": "Bash",
+   "input": {
+    "command": "cargo build --release -q && hyperfine -w 3 './target/release/parse bench/big.json'",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "Benchmark 1: ./target/release/parse bench/big.json\n  Time (mean \u00b1 \u03c3):     121.8 ms \u00b1   1.4 ms    [User: 109.6 ms, System: 6.0 ms]\n  Range (min \u2026 max):   112.8 ms \u2026 135.8 ms    10 runs\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

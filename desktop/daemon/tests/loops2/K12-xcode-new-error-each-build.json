@@ -1,0 +1,159 @@
+{
+ "id": "K12",
+ "description": "Each xcodebuild fails with a different compiler error in a different file; finally tests pass.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | grep -E 'error|BUILD'",
+    "description": "xcodebuild -scheme App -destination 'platform=iOS Simulator,"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/File0.swift:52:8: error: cannot find 'Theme' in scope\n** BUILD FAILED **\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 11,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/File0.swift",
+    "old_string": "// todo0",
+    "new_string": "// fixed0",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/File0.swift",
+    "oldString": "// todo0",
+    "newString": "// fixed0",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 84,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | grep -E 'error|BUILD'",
+    "description": "xcodebuild -scheme App -destination 'platform=iOS Simulator,"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/File1.swift:75:6: error: value of type 'Item' has no member 'subtitle'\n** BUILD FAILED **\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 101,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/File1.swift",
+    "old_string": "// todo1",
+    "new_string": "// fixed1",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/File1.swift",
+    "oldString": "// todo1",
+    "newString": "// fixed1",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 190,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | grep -E 'error|BUILD'",
+    "description": "xcodebuild -scheme App -destination 'platform=iOS Simulator,"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/File2.swift:75:9: error: missing argument for parameter 'id' in call\n** BUILD FAILED **\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 198,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/File2.swift",
+    "old_string": "// todo2",
+    "new_string": "// fixed2",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/File2.swift",
+    "oldString": "// todo2",
+    "newString": "// fixed2",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 284,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' build 2>&1 | grep -E 'error|BUILD'",
+    "description": "xcodebuild -scheme App -destination 'platform=iOS Simulator,"
+   },
+   "result": {
+    "stdout": "/repo/App/Sources/File3.swift:54:14: error: 'nil' requires a contextual type\n** BUILD FAILED **\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 295,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/App/Sources/File3.swift",
+    "old_string": "// todo3",
+    "new_string": "// fixed3",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/App/Sources/File3.swift",
+    "oldString": "// todo3",
+    "newString": "// fixed3",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 415,
+   "tool": "Bash",
+   "input": {
+    "command": "xcodebuild -scheme App -destination 'platform=iOS Simulator,name=iPhone 15' test 2>&1 | tail -5",
+    "description": "xcodebuild -scheme App -destination 'platform=iOS Simulator,"
+   },
+   "result": {
+    "stdout": "Test Suite 'All tests' passed\n\t Executed 31 tests, with 0 failures\n** TEST SUCCEEDED **\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

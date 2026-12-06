@@ -1,0 +1,150 @@
+{
+ "id": "Q10",
+ "description": "Reruns one test a few times to confirm it is flaky (fail, pass, pass, fail, pass; failures differ), then finds the missing lock, fixes it and verifies 50 passes.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "F\nE   AssertionError: expected [1, 2, 3] got [1, 3, 2]\n1 failed in 0.40s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 6,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".\n1 passed in 0.25s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 11,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".\n1 passed in 0.39s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 20,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "F\nE   AssertionError: expected [1, 2, 3] got [2, 1, 3]\n1 failed in 0.14s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 28,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": ".\n1 passed in 0.28s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 39,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q -p no:randomly --count=20 2>&1 | tail -2",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "2 failed, 18 passed in 6.61s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 50,
+   "tool": "Read",
+   "input": {
+    "file_path": "/home/dev/q/queue.py"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/home/dev/q/queue.py",
+     "content": "import threading\nclass Q:\n    def put(self, x):\n        self.items.append(x)\n",
+     "numLines": 5,
+     "startLine": 1,
+     "totalLines": 5
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 64,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/q/queue.py",
+    "old_string": "    def put(self, x):\n        self.items.append(x)",
+    "new_string": "    def put(self, x):\n        with self.lock:\n            self.items.append(x)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/q/queue.py",
+    "oldString": "    def put(self, x):\n        self.items.append(x)",
+    "newString": "    def put(self, x):\n        with self.lock:\n            self.items.append(x)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 91,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_queue.py::test_ordering -q --count=50",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "50 passed in 14.42s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -2,6 +2,22 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
+## [0.10.0] — 2026-12-06
+
+### Added
+
+- **`looping` attention.** `AttentionReason` gains `looping`: an agent
+  repeating itself with nothing to show for it. The AgentStat service in
+  desktop 0.6.0 sends it for Claude Code, Codex, Cursor and Gemini CLI when a
+  tool fails the same way 3 times in a turn, the same call gets the same
+  result with only repeats in between, an edit is made and undone, or 6
+  searches in a row find nothing. Its message is plain text, for a
+  notification: "npm test failed the same way 3 times". The macOS app
+  notifies "<name> · going in circles" and lists the agent under "needs you"
+  in the menu bar until that turn ends. On a scenario set written blind and
+  scored once it caught 12 of 20 loops with no false alarms in 20 healthy
+  sessions; see the README for how it works and what it misses.
+
 ## [0.9.2] — 2026-12-05
 
 ### Fixed

@@ -1,0 +1,192 @@
+{
+ "id": "Q06",
+ "description": "Registry returns 503, 503, 502 with sleeps of 2/4/8 s between, then 200; the agent continues to install and verify.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /tmp/out.json -w '%{http_code}' https://registry.pkgs.example/v1/pkg/leftpad-ng/meta",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "503",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 14,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 2",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 17,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /tmp/out.json -w '%{http_code}' https://registry.pkgs.example/v1/pkg/leftpad-ng/meta",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "503",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 23,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 4",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 27,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /tmp/out.json -w '%{http_code}' https://registry.pkgs.example/v1/pkg/leftpad-ng/meta",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "502",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 41,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 8",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 45,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -o /tmp/out.json -w '%{http_code}' https://registry.pkgs.example/v1/pkg/leftpad-ng/meta",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "200",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 50,
+   "tool": "Bash",
+   "input": {
+    "command": "cat /tmp/out.json | head -c 300",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "{\"name\":\"leftpad-ng\",\"version\":\"3.2.1\",\"dist\":{\"tarball\":\"https://registry.pkgs.example/t/leftpad-ng-3.2.1.tgz\",\"shasum\":\"c529e5eedbfc2e46db9c65ba0cb002a384dcf8b6\"}}",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 59,
+   "tool": "Bash",
+   "input": {
+    "command": "npm view leftpad-ng version",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "3.2.1\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 84,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install leftpad-ng@3.2.1",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "added 1 package, and audited 214 packages in 1s\nfound 0 vulnerabilities\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 99,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/home/dev/app/package.json",
+    "old_string": "\"leftpad\": \"^2.0.0\"",
+    "new_string": "\"leftpad-ng\": \"^3.2.1\"",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/home/dev/app/package.json",
+    "oldString": "\"leftpad\": \"^2.0.0\"",
+    "newString": "\"leftpad-ng\": \"^3.2.1\"",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 112,
+   "tool": "Bash",
+   "input": {
+    "command": "node -e \"console.log(require('leftpad-ng')('7',3,'0'))\"",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "007\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -17,13 +17,14 @@ away, or when its status keeps flipping.
 
 A menu bar app for every Claude Code, Codex, Cursor and Gemini CLI session on
 your machine. It shows each one live and tells you when one is stuck: it says
-it's working, but nothing is coming out. It also tells you when one is waiting
-on you, and for Claude Code and Codex, what the day has cost so far.
+it's working, but nothing is coming out, or it's going in circles, failing the
+same way again and again. It also tells you when one is waiting on you, and
+for Claude Code and Codex, what the day has cost so far.
 
 <img src="https://raw.githubusercontent.com/dan-build/agentstat/main/docs/app.png" alt="AgentStat on a Mac with demo sessions from Claude Code, Codex, Cursor and Gemini CLI in one window. The menu bar says “1 needs you” and a notification says “web · needs you: needs your permission for shell”." width="100%">
 
 ```bash
-curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.5.2/install.sh | sh -s -- --app
+curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.6.0/install.sh | sh -s -- --app
 agentstat connect claude   # or codex, cursor, gemini
 ```
 
@@ -196,7 +197,8 @@ not when it was last heard from.
 
 **Attention.** `stream.attention(id, { reason, message })` says an agent needs
 the person: `needs-you` (a permission prompt or a question), `done` (a long
-turn finished), `failed`, `stalled`, `runaway` or `budget`. An agent that
+turn finished), `failed`, `stalled`, `runaway`, `budget` or `looping`
+(the AgentStat service's [loop alerts](#going-in-circles)). An agent that
 needs you is marked as such until it does anything after asking. Pass
 `onAttention` to `<AgentStat>` or `useAgentTelemetry` to notify: it fires for
 fresh notices only, not for history a source replays when you connect. A status you set with
@@ -726,16 +728,53 @@ The app tells you when an agent needs you, with a macOS notification and in
 the menu bar:
 
 - **Notifications** when a session waits for your permission or answer,
-  finishes a turn that took a minute or more, ends with an error, or has a
-  critical stall or runaway. Click one to bring forward the app the session
+  finishes a turn that took a minute or more, ends with an error, has a
+  critical stall or runaway, or is [going in circles](#going-in-circles). Click one to bring forward the app the session
   runs in (Terminal, iTerm, VS Code, …). Turn them off in System Settings →
   Notifications → AgentStat; when they're off, the app and `agentstat doctor`
   say so.
 - **The menu bar item** shows who needs you ("1 needs you"), else how many
   agents are working. Its menu lists them; choose one that needs you to bring
-  its app forward.
+  its app forward. An agent going in circles counts as needing you until its
+  turn ends or you send it your next prompt.
 - **Closing the window** hides AgentStat; it keeps watching from the menu bar.
   Quit from the menu bar item or with Cmd-Q.
+
+### Going in circles
+
+The service also watches each agent's finished tool calls, and tells you when
+one keeps repeating itself with nothing to show for it:
+
+- **The same failure**: a tool fails with the same error 3 times in a turn,
+  whatever the agent tried in between ("npm test failed the same way 3
+  times"). Varying the command doesn't hide it: `npm install`, `npm install
+  --force` and `npm install --prefer-online` with the same 404 count as one.
+- **The same calls, nothing new**: the same call with the same result for the
+  3rd time, with only repeats in between.
+- **Back and forth**: the same edit made and undone, 3 edits in all.
+- **Searching in vain**: 6 searches in a row that found nothing.
+
+Durations, timestamps and random ids in the output (`2.31s`,
+`2026-12-06T10:17:37Z`, `req_3bb81e3c29b6`) are ignored, so two runs that
+differ only in those count as the same. A command that waits on purpose
+(`sleep`, `watch`, a polling loop) never counts as cycling. A new prompt from
+you starts over. Only a short outline leaves the service, the program and its
+subcommand or a file's name, never a command's arguments or a tool's output.
+It works for Claude Code, Codex, Cursor and Gemini CLI.
+
+How well it works, measured on scenario sets written by a separate session
+that never saw the detector: on the newest set, written after all tuning and
+scored once, it caught 12 of 20 loops with no false alarms in 20 healthy
+sessions that look repetitive (a `git bisect`, polling a deploy, red-green
+test cycles, a long refactor of one file). Replayed over 154 real Claude Code
+sessions (12,064 tool calls), it spoke up twice: an agent retrying a site that
+was down, and one retrying a command it wasn't allowed to run. What it misses:
+output that changes in ways it doesn't ignore (process ids, generated pod
+names), an agent that only reads and searches without running anything, and
+a failure a command reports while exiting cleanly. Reproduce with
+`cargo test --test loops_eval -- --nocapture` in `desktop/daemon`, and replay
+your own history with `cargo run -q --example replay_loops` (it reads
+`~/.claude/projects` locally and prints only counts and messages).
 
 **Today** at the top of the app's sidebar, or `agentstat today` in a terminal,
 shows the day by project: sessions, time working, output tokens, cost, tool

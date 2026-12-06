@@ -1,0 +1,128 @@
+{
+ "id": "Q19",
+ "description": "Polls kubectl get pods a handful of times during a rolling update; statuses move from ContainerCreating to Running 1/1 and the old pod terminates.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl apply -f k8s/web.yaml",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "deployment.apps/web configured\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 14,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 10; kubectl get pods -l app=web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                   READY   STATUS              RESTARTS   AGE\nweb-a3db8b710f-28e92   0/1     ContainerCreating   0          4s\nweb-ada5c4945e-bb999   1/1     Terminating         0          7d\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 28,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 10; kubectl get pods -l app=web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                   READY   STATUS              RESTARTS   AGE\nweb-0952da54f4-d7595   0/1     ContainerCreating   0          14s\nweb-d6f3065a8a-fb585   1/1     Terminating         0          3d\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 10; kubectl get pods -l app=web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                   READY   STATUS              RESTARTS   AGE\nweb-32054c3f60-dc0b0   0/1     Running   0          24s\nweb-e2644f9ab6-46463   1/1     Terminating         0          7d\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 56,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 10; kubectl get pods -l app=web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                   READY   STATUS              RESTARTS   AGE\nweb-741367cef2-b8ca0   0/1     Running   0          34s\nweb-26b486733b-d4130   1/1     Terminating         0          8d\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 70,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 10; kubectl get pods -l app=web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME                   READY   STATUS              RESTARTS   AGE\nweb-ca8bcb73ac-53098   1/1     Running   0          44s\nweb-05fdec8f26-cdc4b   1/1     Terminating         0          2d\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl rollout status deploy/web",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "deployment \"web\" successfully rolled out\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 97,
+   "tool": "Bash",
+   "input": {
+    "command": "kubectl get events --sort-by=.lastTimestamp | tail -3",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "3s  Normal  Scheduled  pod/web-aaca9399bb-6591c  Successfully assigned default/web to node-5\n4s  Normal  Started  pod/web-727589750c-bc5db  Started container web\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

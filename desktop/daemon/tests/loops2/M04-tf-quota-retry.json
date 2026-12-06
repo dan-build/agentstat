@@ -1,0 +1,191 @@
+{
+ "id": "M04",
+ "description": "terraform apply keeps failing on the same CPUS quota exceeded error; agent only re-plans and retries with different flags, never lowers count or requests quota.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve tfplan",
+    "description": "Apply terraform"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation b971722f244f58d6 failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 9,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/infra/main.tf"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/infra/main.tf",
+     "content": "resource \"google_compute_instance\" \"worker\" {\n  count = 4\n  machine_type = \"n2-standard-8\"\n}",
+     "numLines": 4,
+     "startLine": 1,
+     "totalLines": 4
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 26,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform plan -out=tfplan",
+    "description": "terraform plan -out=tfplan"
+   },
+   "result": {
+    "stdout": "Plan: 4 to add, 0 to change, 0 to destroy.\n\nSaved the plan to: tfplan\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 30,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve tfplan",
+    "description": "Apply terraform"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation 69cbee3772a07702 failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 37,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform plan -out=tfplan -refresh=false",
+    "description": "terraform plan -out=tfplan -refresh=false"
+   },
+   "result": {
+    "stdout": "Plan: 4 to add, 0 to change, 0 to destroy.\n\nSaved the plan to: tfplan\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 65,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve tfplan",
+    "description": "Apply terraform"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation 1721a278f64f7fd6 failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 100,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve -parallelism=1",
+    "description": "terraform apply -auto-approve -parallelism=1"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation 33dbdde131ca3766 failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 122,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform plan -out=tfplan",
+    "description": "terraform plan -out=tfplan"
+   },
+   "result": {
+    "stdout": "Plan: 4 to add, 0 to change, 0 to destroy.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 140,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve tfplan",
+    "description": "Apply terraform"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation e4d58e72e310275d failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 155,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve -parallelism=2",
+    "description": "terraform apply -auto-approve -parallelism=2"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation ff6c15c0c8e9df46 failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 177,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform plan -out=tfplan",
+    "description": "terraform plan -out=tfplan"
+   },
+   "result": {
+    "stdout": "Plan: 4 to add, 0 to change, 0 to destroy.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 194,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply -auto-approve tfplan",
+    "description": "Apply terraform"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "google_compute_instance.worker[0]: Creating...\n\u2577\n\u2502 Error: Error waiting for instance to create: The zone 'projects/acme-prod/zones/us-central1-a' does not have enough resources available to fulfill the request.  Quota 'CPUS' exceeded.  Limit: 24.0 in region us-central1.\n\u2502 \n\u2502   with google_compute_instance.worker[0],\n\u2502   on main.tf line 41, in resource \"google_compute_instance\" \"worker\":\n\u2502   41: resource \"google_compute_instance\" \"worker\" {\n\u2502 \n\u2502 operation 9611a11f5125227c failed\n\u2575\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

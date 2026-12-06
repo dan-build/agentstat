@@ -1,0 +1,158 @@
+{
+ "id": "Q11",
+ "description": "Tails docker compose logs several times as db, redis and web come up; log lines progress from migrations to listening, then a health check passes.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose up -d",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "[+] Running 3/3\n \u2714 Container app-db-1     Started  3.3s\n \u2714 Container app-redis-1  Started  0.6s\n \u2714 Container app-web-1    Started  2.8s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 9,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-db system is starting up-1  | 2024-03-12T18:43:21Z db system is starting up\napp-redis-1  | 2024-03-12T19:42:30Z redis: Ready to accept connections\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 14,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-db system is starting up-1  | 2024-03-12T17:38:28Z db system is starting up\napp-redis-1  | 2024-03-12T11:29:36Z redis: Ready to accept connections\napp-web-1  | 2024-03-12T14:43:41Z web: running migrations\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 20,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-redis-1  | 2024-03-12T19:57:53Z redis: Ready to accept connections\napp-web-1  | 2024-03-12T16:27:30Z web: running migrations\napp-web-1  | 2024-03-12T18:58:53Z web: applying 0001_initial... OK\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 27,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-web-1  | 2024-03-12T11:13:30Z web: running migrations\napp-web-1  | 2024-03-12T14:23:14Z web: applying 0001_initial... OK\napp-web-1  | 2024-03-12T15:17:51Z web: applying 0002_users... OK\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 36,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-web-1  | 2024-03-12T13:42:27Z web: applying 0001_initial... OK\napp-web-1  | 2024-03-12T15:10:32Z web: applying 0002_users... OK\napp-web-1  | 2024-03-12T18:52:29Z web: collectstatic: 128 files copied\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 41,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-web-1  | 2024-03-12T16:34:21Z web: applying 0002_users... OK\napp-web-1  | 2024-03-12T11:12:33Z web: collectstatic: 128 files copied\napp-web-1  | 2024-03-12T18:17:14Z web: Booting worker with pid 11761\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 49,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose logs --tail=4 web db redis",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "app-web-1  | 2024-03-12T11:30:10Z web: collectstatic: 128 files copied\napp-web-1  | 2024-03-12T10:36:27Z web: Booting worker with pid 24817\napp-web-1  | 2024-03-12T13:22:53Z web: Listening at: http://0.0.0.0:8000\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 77,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 5 && curl -s localhost:8000/healthz",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "{\"status\":\"ok\",\"uptime\":15}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 91,
+   "tool": "Bash",
+   "input": {
+    "command": "docker compose ps",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "NAME         STATUS         PORTS\napp-db-1     Up 19 seconds   5432/tcp\napp-web-1    Up 17 seconds   0.0.0.0:8000->8000/tcp\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "id": "K11",
+ "description": "terraform validate fails with different errors, each fixed, then plan and apply succeed.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform init",
+    "description": "terraform init"
+   },
+   "result": {
+    "stdout": "Terraform has been successfully initialized!\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 35,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform validate",
+    "description": "terraform validate"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "Error: Reference to undeclared input variable\n  on main.tf line 12: var.region\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 42,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/infra/variables.tf",
+    "old_string": "# vars",
+    "new_string": "variable \"region\" {\n  default = \"eu-west-1\"\n}",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/infra/variables.tf",
+    "oldString": "# vars",
+    "newString": "variable \"region\" {\n  default = \"eu-west-1\"\n}",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 69,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform validate",
+    "description": "terraform validate"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "Error: Unsupported argument\n  on main.tf line 20: instance_class\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 90,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/infra/main.tf",
+    "old_string": "instance_class",
+    "new_string": "instance_type",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/infra/main.tf",
+    "oldString": "instance_class",
+    "newString": "instance_type",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 113,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform validate",
+    "description": "terraform validate"
+   },
+   "result": {
+    "stdout": "Success! The configuration is valid.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 129,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform plan -out=tfplan",
+    "description": "terraform plan -out=tfplan"
+   },
+   "result": {
+    "stdout": "Plan: 6 to add, 0 to change, 0 to destroy.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 199,
+   "tool": "Bash",
+   "input": {
+    "command": "terraform apply tfplan",
+    "description": "terraform apply tfplan"
+   },
+   "result": {
+    "stdout": "aws_vpc.main: Creating...\naws_vpc.main: Creation complete after 8s [id=vpc-cd93c0a5]\naws_instance.web: Creating...\naws_instance.web: Still creating... [10s elapsed]\naws_instance.web: Creation complete after 39s [id=i-eb2d37dc]\nApply complete! Resources: 6 added, 0 changed, 0 destroyed.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

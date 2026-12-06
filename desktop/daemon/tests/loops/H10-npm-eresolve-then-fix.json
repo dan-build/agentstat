@@ -1,0 +1,177 @@
+{
+ "id": "H10",
+ "description": "npm install fails with ERESOLVE once; the agent reads the peer dependency tree, bumps one package version, reinstalls successfully, and runs the build.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install",
+    "description": "npm install"
+   },
+   "result": {
+    "stdout": "npm error code ERESOLVE\nnpm error While resolving: react-datepicker@4.25.0\nnpm error Found: react@19.0.0\nnpm error Could not resolve dependency:\nnpm error peer react@\"^16.9.0 || ^17 || ^18\" from react-datepicker@4.25.0\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 6,
+   "tool": "Read",
+   "input": {
+    "file_path": "/web/package.json"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/web/package.json",
+     "content": "{\n \"dependencies\": {\n  \"react\": \"^19.0.0\",\n  \"react-datepicker\": \"^4.25.0\"\n }\n}",
+     "numLines": 6,
+     "startLine": 1,
+     "totalLines": 6
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 11,
+   "tool": "Bash",
+   "input": {
+    "command": "npm view react-datepicker versions --json | tail -4",
+    "description": "npm view react-datepicker versions --json | tail -4"
+   },
+   "result": {
+    "stdout": "  \"7.6.0\",\n  \"8.0.0\",\n  \"8.1.0\",\n  \"8.2.1\"\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 16,
+   "tool": "Bash",
+   "input": {
+    "command": "npm view react-datepicker@8.2.1 peerDependencies",
+    "description": "npm view react-datepicker@8.2.1 peerDependencies"
+   },
+   "result": {
+    "stdout": "{ react: \"^16.9.0 || ^17 || ^18 || ^19\" }\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 24,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/package.json",
+    "old_string": "\"react-datepicker\": \"^4.25.0\"",
+    "new_string": "\"react-datepicker\": \"^8.2.1\"",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/package.json",
+    "oldString": "\"react-datepicker\": \"^4.25.0\"",
+    "newString": "\"react-datepicker\": \"^8.2.1\"",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 1,
+      "lines": [
+       "-\"react-datepicker\": \"^4.25.0\"",
+       "+\"react-datepicker\": \"^8.2.1\""
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 30,
+   "tool": "Bash",
+   "input": {
+    "command": "npm install",
+    "description": "npm install"
+   },
+   "result": {
+    "stdout": "added 3 packages, changed 2 packages, and audited 1241 packages in 9s\n\n212 packages are looking for funding\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 34,
+   "tool": "Bash",
+   "input": {
+    "command": "npm run build",
+    "description": "npm run build"
+   },
+   "result": {
+    "stdout": "> web@1.0.0 build\n> vite build\n\nsrc/pages/Booking.tsx(12,3): error TS2305: Module '\"react-datepicker\"' has no exported member 'registerLocale'.\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 44,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/web/src/pages/Booking.tsx",
+    "old_string": "import DatePicker, { registerLocale } from 'react-datepicker';",
+    "new_string": "import DatePicker from 'react-datepicker';\nimport { registerLocale } from 'react-datepicker/locale';",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/web/src/pages/Booking.tsx",
+    "oldString": "import DatePicker, { registerLocale } from 'react-datepicker';",
+    "newString": "import DatePicker from 'react-datepicker';\nimport { registerLocale } from 'react-datepicker/locale';",
+    "structuredPatch": [
+     {
+      "oldStart": 1,
+      "oldLines": 1,
+      "newStart": 1,
+      "newLines": 2,
+      "lines": [
+       "-import DatePicker, { registerLocale } from 'react-datepicker';",
+       "+import DatePicker from 'react-datepicker';",
+       "+import { registerLocale } from 'react-datepicker/locale';"
+      ]
+     }
+    ],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 49,
+   "tool": "Bash",
+   "input": {
+    "command": "npm run build",
+    "description": "npm run build"
+   },
+   "result": {
+    "stdout": "> vite build\n\n\u2713 412 modules transformed.\ndist/index.html   0.46 kB\ndist/assets/index-4f2a.js  218.40 kB\n\u2713 built in 4.31s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

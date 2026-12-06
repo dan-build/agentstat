@@ -1,0 +1,128 @@
+{
+ "id": "H08",
+ "description": "Agent calls a deploy-preview endpoint that returns 503 while warming up, retrying with sleeps of 2, 4, 8 and 16 seconds until it returns 200.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -si https://pr-412.preview.acme.dev/api/health",
+    "description": "curl -si https://pr-412.preview.acme.dev/api/health"
+   },
+   "result": {
+    "stdout": "HTTP/2 503 \ncontent-type: text/plain\nretry-after: 5\n\nupstream not ready\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 3,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 2; curl -si https://pr-412.preview.acme.dev/api/health",
+    "description": "sleep 2; curl -si https://pr-412.preview.acme.dev/api/health"
+   },
+   "result": {
+    "stdout": "HTTP/2 503 \ncontent-type: text/plain\nretry-after: 5\n\nupstream not ready\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 8,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 4; curl -si https://pr-412.preview.acme.dev/api/health",
+    "description": "sleep 4; curl -si https://pr-412.preview.acme.dev/api/health"
+   },
+   "result": {
+    "stdout": "HTTP/2 503 \ncontent-type: text/plain\nretry-after: 5\n\nupstream not ready\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 17,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 8; curl -si https://pr-412.preview.acme.dev/api/health",
+    "description": "sleep 8; curl -si https://pr-412.preview.acme.dev/api/health"
+   },
+   "result": {
+    "stdout": "HTTP/2 502 \ncontent-type: text/plain\n\nbad gateway\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 34,
+   "tool": "Bash",
+   "input": {
+    "command": "sleep 16; curl -si https://pr-412.preview.acme.dev/api/health",
+    "description": "sleep 16; curl -si https://pr-412.preview.acme.dev/api/healt"
+   },
+   "result": {
+    "stdout": "HTTP/2 200 \ncontent-type: application/json\n\n{\"status\":\"ok\",\"version\":\"412-9ad3e1f\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 38,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s https://pr-412.preview.acme.dev/api/orders?limit=2",
+    "description": "curl -s https://pr-412.preview.acme.dev/api/orders?limit=2"
+   },
+   "result": {
+    "stdout": "{\"orders\":[{\"id\":1},{\"id\":2}]}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s -X POST https://pr-412.preview.acme.dev/api/orders -d '{\"sku\":\"A1\"}'",
+    "description": "curl -s -X POST https://pr-412.preview.acme.dev/api/orders -"
+   },
+   "result": {
+    "stdout": "{\"id\":3,\"sku\":\"A1\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 47,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -s https://pr-412.preview.acme.dev/api/orders/3",
+    "description": "curl -s https://pr-412.preview.acme.dev/api/orders/3"
+   },
+   "result": {
+    "stdout": "{\"id\":3,\"sku\":\"A1\",\"status\":\"new\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

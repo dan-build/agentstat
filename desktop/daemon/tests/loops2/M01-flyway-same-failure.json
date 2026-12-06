@@ -1,0 +1,211 @@
+{
+ "id": "M01",
+ "description": "Flyway migration V12 fails identically (order_items does not exist) while the agent edits unrelated Java/README/gradle files between runs and never touches the migration order.",
+ "loop": true,
+ "alert_by": 7,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 3s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 8,
+   "tool": "Read",
+   "input": {
+    "file_path": "/repo/billing/src/main/resources/db/migration/V12__add_orders_index.sql"
+   },
+   "result": {
+    "type": "text",
+    "file": {
+     "filePath": "/repo/billing/src/main/resources/db/migration/V12__add_orders_index.sql",
+     "content": "-- add index\nCREATE INDEX idx_orders_created ON orders (created_at);\nCREATE INDEX idx_order_items_sku ON order_items (sku);",
+     "numLines": 3,
+     "startLine": 1,
+     "totalLines": 3
+    }
+   },
+   "error": false
+  },
+  {
+   "t": 15,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/billing/src/main/java/com/acme/billing/OrderService.java",
+    "old_string": "public List<Order> findAll()",
+    "new_string": "public List<Order> findAllOrders()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/billing/src/main/java/com/acme/billing/OrderService.java",
+    "oldString": "public List<Order> findAll()",
+    "newString": "public List<Order> findAllOrders()",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 44,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 3s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 48,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/billing/README.md",
+    "old_string": "## Migrations",
+    "new_string": "## Database migrations",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/billing/README.md",
+    "oldString": "## Migrations",
+    "newString": "## Database migrations",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 51,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 5s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 58,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/billing/build.gradle",
+    "old_string": "flyway {\n    baselineOnMigrate = false",
+    "new_string": "flyway {\n    baselineOnMigrate = false\n    outOfOrder = false",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/billing/build.gradle",
+    "oldString": "flyway {\n    baselineOnMigrate = false",
+    "newString": "flyway {\n    baselineOnMigrate = false\n    outOfOrder = false",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 73,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 4s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 89,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/billing/src/main/java/com/acme/billing/OrderService.java",
+    "old_string": "findAllOrders()",
+    "new_string": "findAll()",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/billing/src/main/java/com/acme/billing/OrderService.java",
+    "oldString": "findAllOrders()",
+    "newString": "findAll()",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 123,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 4s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 126,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/billing/src/test/java/com/acme/billing/OrderServiceTest.java",
+    "old_string": "@Test\n    void finds",
+    "new_string": "@Test\n    void shouldFind",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/billing/src/test/java/com/acme/billing/OrderServiceTest.java",
+    "oldString": "@Test\n    void finds",
+    "newString": "@Test\n    void shouldFind",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 140,
+   "tool": "Bash",
+   "input": {
+    "command": "./gradlew flywayMigrate -Pflyway.url=jdbc:postgresql://localhost:5432/billing",
+    "description": "Run Flyway migration"
+   },
+   "result": {
+    "stdout": "",
+    "stderr": "> Task :flywayMigrate FAILED\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':flywayMigrate'.\n> Error occurred while executing flywayMigrate\n  Migration V12__add_orders_index.sql failed\n  -----------------------------------------\n  SQL State  : 42P01\n  Error Code : 0\n  Message    : ERROR: relation \"order_items\" does not exist\n  Location   : db/migration/V12__add_orders_index.sql (/repo/billing/build/resources/main/db/migration/V12__add_orders_index.sql)\n  Line       : 3\n  Statement  : CREATE INDEX idx_order_items_sku ON order_items (sku)\n\nBUILD FAILED in 4s\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

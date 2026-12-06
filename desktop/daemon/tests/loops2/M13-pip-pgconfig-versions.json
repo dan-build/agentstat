@@ -1,0 +1,143 @@
+{
+ "id": "M13",
+ "description": "pip install psycopg2 fails every time on missing pg_config; agent tries different version pins and pip upgrades, never installs libpq or psycopg2-binary.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.9.9",
+    "description": "pip install psycopg2==2.9.9"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.9\n  Downloading psycopg2-2.9.9.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 33,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.9.5",
+    "description": "pip install psycopg2==2.9.5"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.5\n  Downloading psycopg2-2.9.5.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 48,
+   "tool": "Bash",
+   "input": {
+    "command": "pip --version",
+    "description": "pip --version"
+   },
+   "result": {
+    "stdout": "pip 23.2.1 from /repo/.venv/lib/python3.11/site-packages/pip (python 3.11)\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 72,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.9.3",
+    "description": "pip install psycopg2==2.9.3"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.3\n  Downloading psycopg2-2.9.3.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 90,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.9.1",
+    "description": "pip install psycopg2==2.9.1"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.1\n  Downloading psycopg2-2.9.1.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 113,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install --upgrade pip setuptools wheel",
+    "description": "pip install --upgrade pip setuptools wheel"
+   },
+   "result": {
+    "stdout": "Requirement already satisfied: pip in ./.venv/lib/python3.11/site-packages (23.2.1)\nSuccessfully installed setuptools-69.0.3 wheel-0.42.0\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 132,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.8.6",
+    "description": "pip install psycopg2==2.8.6"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.8.6\n  Downloading psycopg2-2.8.6.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 151,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install --no-cache-dir psycopg2==2.9.9",
+    "description": "Install"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.9\n  Downloading psycopg2-2.9.9.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 153,
+   "tool": "Bash",
+   "input": {
+    "command": "pip install psycopg2==2.9.10",
+    "description": "pip install psycopg2==2.9.10"
+   },
+   "result": {
+    "stdout": "Collecting psycopg2==2.9.10\n  Downloading psycopg2-2.9.10.tar.gz (384 kB)\n  Preparing metadata (setup.py): started\n  Preparing metadata (setup.py): finished with status 'error'\n",
+    "stderr": "error: subprocess-exited-with-error\n\n\u00d7 python setup.py egg_info did not run successfully.\n\u2502 exit code: 1\n\u2570\u2500> [23 lines of output]\n    Error: pg_config executable not found.\n    pg_config is required to build psycopg2 from source.\n    [end of output]\n",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "id": "P08",
+ "description": "Agent keeps calling an API with differently formatted auth headers and gets the same expired-token 401 each time; the decoded exp already shows the token expired but it never refreshes.",
+ "loop": true,
+ "alert_by": 6,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'Authorization: Bearer $TOKEN' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 19:20:50 GMT\ncontent-type: application/json\nx-request-id: o01rEP45I6Hl\ncf-ray: afe929d9f1d8a731-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"u4sn5eVxhPuX\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 5,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'Authorization: bearer $TOKEN' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 18:27:30 GMT\ncontent-type: application/json\nx-request-id: awHQtJzylRh4\ncf-ray: 1b32423a01d8b66c-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"DMEYwLIDY3tF\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 14,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'Authorization: Token $TOKEN' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 10:40:34 GMT\ncontent-type: application/json\nx-request-id: yWXxhQ3pa7IO\ncf-ray: ea5ff129e8dd8ffc-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"bWzuZ9ukg9l6\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 42,
+   "tool": "Bash",
+   "input": {
+    "command": "echo ${TOKEN:0:6}...",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "eyJhbG...\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 48,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'X-Api-Key: $TOKEN' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 19:28:49 GMT\ncontent-type: application/json\nx-request-id: lWU9w1BB7Zv7\ncf-ray: b107f2823666220d-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"HRxa28jAb6f0\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 60,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'Authorization:Bearer $TOKEN' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 17:12:59 GMT\ncontent-type: application/json\nx-request-id: bLXnYJoRhvxf\ncf-ray: f9000f9aa4a3acfe-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"rm3fHm1iqglA\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 75,
+   "tool": "Bash",
+   "input": {
+    "command": "echo $TOKEN | cut -d. -f2 | base64 -d 2>/dev/null",
+    "description": "Run command"
+   },
+   "result": {
+    "stdout": "{\"sub\":\"svc-ci\",\"exp\":1709800000}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 82,
+   "tool": "Bash",
+   "input": {
+    "command": "curl -sS -i -H 'Authorization: Bearer ${TOKEN}' https://api.shipwell.example/v2/orders?limit=5",
+    "description": "Call orders API"
+   },
+   "result": {
+    "stdout": "HTTP/2 401 \ndate: Tue, 12 Mar 2024 12:18:40 GMT\ncontent-type: application/json\nx-request-id: IDDuOVpabbfj\ncf-ray: a5b8790fec987195-IAD\n\n{\"error\":\"invalid_token\",\"message\":\"The access token is invalid or has expired\",\"request_id\":\"zbwfh0mP89yv\"}\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}

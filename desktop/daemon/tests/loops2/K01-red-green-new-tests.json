@@ -1,0 +1,276 @@
+{
+ "id": "K01",
+ "description": "TDD cycle: each round adds a new failing test, fixes it, passes; failing test name changes each time.",
+ "loop": false,
+ "alert_by": null,
+ "calls": [
+  {
+   "t": 0,
+   "tool": "Write",
+   "input": {
+    "file_path": "/repo/tests/test_parser.py",
+    "content": "def test_parse_empty():\n    assert parse(CASES['test_parse_empty']) == EXPECTED['test_parse_empty']\n"
+   },
+   "result": {
+    "type": "create",
+    "filePath": "/repo/tests/test_parser.py",
+    "content": "def test_parse_empty():\n    assert parse(CASES['test_parse_empty']) == EXPECTED['test_parse_empty']\n",
+    "structuredPatch": []
+   },
+   "error": false
+  },
+  {
+   "t": 33,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "F\n=== FAILURES ===\n___ test_parse_empty ___\n    def test_parse_empty():\n>       assert parse(...) == ...\nE       AssertionError: test_parse_empty-specific mismatch\nFAILED tests/test_parser.py::test_parse_empty\n0 passed, 1 failed in 0.45s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 41,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/parser.py",
+    "old_string": "# case 0",
+    "new_string": "# case 0\n    if tok.kind == K0: return handle_0(tok)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/parser.py",
+    "oldString": "# case 0",
+    "newString": "# case 0\n    if tok.kind == K0: return handle_0(tok)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 43,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "1 passed in 0.15s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 63,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/tests/test_parser.py",
+    "old_string": "def test_parse_empty():",
+    "new_string": "def test_parse_empty():\n    pass\n\ndef test_parse_quoted():",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/tests/test_parser.py",
+    "oldString": "def test_parse_empty():",
+    "newString": "def test_parse_empty():\n    pass\n\ndef test_parse_quoted():",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 95,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "F\n=== FAILURES ===\n___ test_parse_quoted ___\n    def test_parse_quoted():\n>       assert parse(...) == ...\nE       AssertionError: test_parse_quoted-specific mismatch\nFAILED tests/test_parser.py::test_parse_quoted\n1 passed, 1 failed in 0.16s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 127,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/parser.py",
+    "old_string": "# case 1",
+    "new_string": "# case 1\n    if tok.kind == K1: return handle_1(tok)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/parser.py",
+    "oldString": "# case 1",
+    "newString": "# case 1\n    if tok.kind == K1: return handle_1(tok)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 157,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "2 passed in 0.80s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 180,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/tests/test_parser.py",
+    "old_string": "def test_parse_quoted():",
+    "new_string": "def test_parse_quoted():\n    pass\n\ndef test_parse_escape():",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/tests/test_parser.py",
+    "oldString": "def test_parse_quoted():",
+    "newString": "def test_parse_quoted():\n    pass\n\ndef test_parse_escape():",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 193,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "F\n=== FAILURES ===\n___ test_parse_escape ___\n    def test_parse_escape():\n>       assert parse(...) == ...\nE       AssertionError: test_parse_escape-specific mismatch\nFAILED tests/test_parser.py::test_parse_escape\n2 passed, 1 failed in 0.47s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 198,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/parser.py",
+    "old_string": "# case 2",
+    "new_string": "# case 2\n    if tok.kind == K2: return handle_2(tok)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/parser.py",
+    "oldString": "# case 2",
+    "newString": "# case 2\n    if tok.kind == K2: return handle_2(tok)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 216,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "3 passed in 0.99s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  },
+  {
+   "t": 248,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/tests/test_parser.py",
+    "old_string": "def test_parse_escape():",
+    "new_string": "def test_parse_escape():\n    pass\n\ndef test_parse_unicode():",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/tests/test_parser.py",
+    "oldString": "def test_parse_escape():",
+    "newString": "def test_parse_escape():\n    pass\n\ndef test_parse_unicode():",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 257,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "F\n=== FAILURES ===\n___ test_parse_unicode ___\n    def test_parse_unicode():\n>       assert parse(...) == ...\nE       AssertionError: test_parse_unicode-specific mismatch\nFAILED tests/test_parser.py::test_parse_unicode\n3 passed, 1 failed in 0.26s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": true
+  },
+  {
+   "t": 263,
+   "tool": "Edit",
+   "input": {
+    "file_path": "/repo/src/parser.py",
+    "old_string": "# case 3",
+    "new_string": "# case 3\n    if tok.kind == K3: return handle_3(tok)",
+    "replace_all": false
+   },
+   "result": {
+    "filePath": "/repo/src/parser.py",
+    "oldString": "# case 3",
+    "newString": "# case 3\n    if tok.kind == K3: return handle_3(tok)",
+    "structuredPatch": [],
+    "userModified": false,
+    "replaceAll": false
+   },
+   "error": false
+  },
+  {
+   "t": 290,
+   "tool": "Bash",
+   "input": {
+    "command": "pytest tests/test_parser.py -x -q",
+    "description": "pytest tests/test_parser.py -x -q"
+   },
+   "result": {
+    "stdout": "4 passed in 0.91s\n",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false
+   },
+   "error": false
+  }
+ ]
+}
