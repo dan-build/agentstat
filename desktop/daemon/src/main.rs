@@ -10,6 +10,7 @@
 //!   agentstat connect codex      the same for Codex
 //!   agentstat connect cursor     the same for Cursor
 //!   agentstat connect gemini     the same for Gemini CLI
+//!   agentstat connect grok       the same for Grok Build
 //!   agentstat service install    start the service at login
 //!   agentstat doctor             check that everything is in place
 
@@ -36,6 +37,8 @@ Get started:
                                  tools (Cursor reports no tokens or cost).
   agentstat connect gemini       The same for Gemini CLI: telemetry (tokens)
                                  and hooks for live turns and tools.
+  agentstat connect grok         The same for Grok Build: hooks for live turns
+                                 and tools (Grok Build reports no tokens or cost).
   agentstat doctor               Check that everything is in place.
 
 Usage:
@@ -57,7 +60,7 @@ Usage:
   agentstat serve [--port N]     Run the service in the foreground.
   agentstat service install|uninstall|status
                                  Start the service at login (launchd), or stop.
-  agentstat disconnect claude|codex|cursor|gemini
+  agentstat disconnect claude|codex|cursor|gemini|grok
                                  Undo `connect` (asks first).
 
 The service listens on 127.0.0.1 only (default port 4318, or $AGENTSTAT_PORT).
@@ -282,7 +285,7 @@ fn fit(s: &str, w: usize) -> String {
 fn table(snap: &Snapshot) -> String {
     let mut out = String::new();
     if snap.agents.is_empty() {
-        out.push_str("No agents yet. Connect one with: agentstat connect claude (or codex, cursor, gemini)\n");
+        out.push_str("No agents yet. Connect one with: agentstat connect claude (or codex, cursor, gemini, grok)\n");
         return out;
     }
     out.push_str(&format!(

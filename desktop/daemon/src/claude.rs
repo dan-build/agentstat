@@ -63,6 +63,7 @@ pub enum Tool {
     Codex,
     Cursor,
     Gemini,
+    Grok,
 }
 
 impl Tool {
@@ -77,6 +78,7 @@ impl Tool {
             Tool::Codex => "codex:",
             Tool::Cursor => "cursor:",
             Tool::Gemini => "gemini:",
+            Tool::Grok => "grok:",
         }
     }
 
@@ -87,6 +89,7 @@ impl Tool {
             Tool::Codex => "Codex",
             Tool::Cursor => "Cursor",
             Tool::Gemini => "Gemini CLI",
+            Tool::Grok => "Grok Build",
         }
     }
 }
@@ -539,6 +542,9 @@ impl Mapper {
         }
         if self.tool == Tool::Gemini {
             return crate::gemini::translate(v).iter().flat_map(|shaped| self.map_shaped(shaped, app, now)).collect();
+        }
+        if self.tool == Tool::Grok {
+            return crate::grok::translate(v).iter().flat_map(|shaped| self.map_shaped(shaped, app, now)).collect();
         }
         self.map_shaped(v, app, now)
     }

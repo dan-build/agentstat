@@ -435,6 +435,39 @@ fn the_agent_list_says_who_needs_you_until_they_move_on() {
 }
 
 #[test]
+fn grok_build_hooks_become_an_agent_with_the_environment_as_fallback() {
+    let port = start();
+    let host = format!("127.0.0.1:{port}");
+    let post = |path: &str, headers: &[(&str, &str)], body: serde_json::Value| {
+        let mut h = vec![("Content-Type", "application/json")];
+        h.extend_from_slice(headers);
+        let (status, _) = request(port, "POST", path, &host, &h, &body.to_string());
+        assert!(status == 200 || status == 204, "{path}: {status}");
+    };
+    let base = |event: &str| {
+        serde_json::json!({"hookEventName": event, "sessionId": "gk-7", "cwd": "/Users/me/code/shop",
+            "toolName": "Bash", "toolInput": {"command": "ls"}, "prompt": "never kept"})
+    };
+    post("/v1/hooks/grok", &[], base("UserPromptSubmit"));
+    post("/v1/hooks/grok", &[], base("PreToolUse"));
+    // No session or event in the body: Grok's environment, sent as headers, fills in.
+    post(
+        "/v1/hooks/grok",
+        &[("X-AgentStat-Grok-Session", "gk-7"), ("X-AgentStat-Grok-Event", "Notification")],
+        serde_json::json!({"notificationType": "permission_prompt"}),
+    );
+    // The headers mean nothing to another agent's endpoint.
+    post("/v1/hooks/claude", &[("X-AgentStat-Grok-Session", "gk-7")], base("UserPromptSubmit"));
+    let (_, resp) = request(port, "GET", "/v1/agents", "localhost", &[], "");
+    let snap = serde_json::from_str::<Snapshot>(body(&resp)).unwrap();
+    assert_eq!(snap.agents.len(), 1, "{}", body(&resp));
+    let a = &snap.agents[0];
+    assert_eq!((a.id.as_str(), a.name.as_str(), a.tool.as_deref()), ("grok:gk-7", "shop", Some("Bash")));
+    assert_eq!(a.needs_you.as_deref(), Some("needs your permission for Bash"));
+    assert!(!body(&resp).contains("never kept"));
+}
+
+#[test]
 fn gemini_cli_hooks_and_telemetry_become_one_agent() {
     let port = start();
     let host = format!("127.0.0.1:{port}");

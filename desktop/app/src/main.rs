@@ -591,6 +591,8 @@ fn source_tag(id: &str) -> Option<&'static str> {
         Some("Cursor")
     } else if id.starts_with("gemini:") {
         Some("Gemini")
+    } else if id.starts_with("grok:") {
+        Some("Grok")
     } else {
         None
     }
@@ -1047,7 +1049,7 @@ impl AgentStatApp {
                 ),
                 _ => (
                     "No agents yet",
-                    "Connect an agent in a terminal: agentstat connect claude (or codex, cursor, gemini)",
+                    "Connect an agent in a terminal: agentstat connect claude (or codex, cursor, gemini, grok)",
                 ),
             };
             return div()
