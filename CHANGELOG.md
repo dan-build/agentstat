@@ -2,6 +2,20 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
+## [0.11.0] — 2026-12-12
+
+### Added
+
+- **Grok Build.** The AgentStat service in desktop 0.7.0 watches Grok Build
+  sessions: `agentstat connect grok` writes `~/.grok/hooks/agentstat.json`
+  (a file of its own; `disconnect grok` deletes it), and its sessions arrive
+  with ids starting `grok:`: turns, tools and stalls; Grok Build reports no
+  tokens or cost. Built from Grok Build's hook documentation and tested
+  against its documented inputs, not yet against a real session. Its docs
+  don't describe tool results, notifications or subagent events, so
+  permission prompts, subagents and loop alerts are handled for the likely
+  shapes but unverified.
+
 ## [0.10.0] — 2026-12-06
 
 ### Added

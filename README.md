@@ -15,8 +15,8 @@ away, or when its status keeps flipping.
 
 ## On your Mac
 
-A menu bar app for every Claude Code, Codex, Cursor and Gemini CLI session on
-your machine. It shows each one live and tells you when one is stuck: it says
+A menu bar app for every Claude Code, Codex, Cursor, Gemini CLI and Grok Build
+session on your machine. It shows each one live and tells you when one is stuck: it says
 it's working, but nothing is coming out, or it's going in circles, failing the
 same way again and again. It also tells you when one is waiting on you, and
 for Claude Code and Codex, what the day has cost so far.
@@ -24,8 +24,8 @@ for Claude Code and Codex, what the day has cost so far.
 <img src="https://raw.githubusercontent.com/dan-build/agentstat/main/docs/app.png" alt="AgentStat on a Mac with demo sessions from Claude Code, Codex, Cursor and Gemini CLI in one window. The menu bar says “1 needs you” and a notification says “web · needs you: needs your permission for shell”." width="100%">
 
 ```bash
-curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.6.0/install.sh | sh -s -- --app
-agentstat connect claude   # or codex, cursor, gemini
+curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.7.0/install.sh | sh -s -- --app
+agentstat connect claude   # or codex, cursor, gemini, grok
 ```
 
 macOS 12 or later, Apple Silicon and Intel. Everything stays on your Mac: the
@@ -672,7 +672,7 @@ Evergreen browsers from 2022 on: Chrome/Edge 94+, Firefox 93+, Safari 15.4+.
 ## The macOS app
 
 A native app and an `agentstat` command for watching the agents on your own
-machine: Claude Code, Codex, Cursor and Gemini CLI sessions (and their
+machine: Claude Code, Codex, Cursor, Gemini CLI and Grok Build sessions (and their
 subagents, where the agent reports them), and anything that speaks
 OpenTelemetry through `agentstat run`. Install it with the two commands
 [at the top](#on-your-mac).
@@ -717,11 +717,22 @@ Gemini CLI reports no cost, and no tool call ids: two calls of the same tool
 running at once can't be told apart. A `settings.json` with comments isn't
 edited; `connect gemini --dry-run` shows what to add by hand.
 
-In the app, Codex, Cursor and Gemini CLI sessions carry a small tag next to
-their project.
+For Grok Build, `agentstat connect grok` writes one file of its own,
+`~/.grok/hooks/agentstat.json`, with hooks for turns and tools; nothing of
+yours is edited, and `disconnect grok` deletes that file. Each hook gives up
+after 2 seconds, so a stopped service never holds Grok up. Grok Build reports
+no tokens or cost to local hooks. Support is built from Grok Build's hook
+documentation and tested against its documented inputs, not yet against a
+real Grok Build session. Grok's docs don't say what its tool results,
+notifications and subagent events look like, so permission prompts, subagents
+and the going-in-circles checks may not work for it yet; if something looks
+off, please open an issue.
+
+In the app, Codex, Cursor, Gemini CLI and Grok Build sessions carry a small tag
+next to their project.
 
 `agentstat doctor` checks the whole chain. `agentstat disconnect claude` (or
-`codex`) and `agentstat service uninstall` undo it. `agentstat watch` is a live table in the
+`codex`, `cursor`, `gemini`, `grok`) and `agentstat service uninstall` undo it. `agentstat watch` is a live table in the
 terminal; `agentstat --help` lists the rest.
 
 The app tells you when an agent needs you, with a macOS notification and in
@@ -760,7 +771,7 @@ differ only in those count as the same. A command that waits on purpose
 (`sleep`, `watch`, a polling loop) never counts as cycling. A new prompt from
 you starts over. Only a short outline leaves the service, the program and its
 subcommand or a file's name, never a command's arguments or a tool's output.
-It works for Claude Code, Codex, Cursor and Gemini CLI.
+It works for Claude Code, Codex, Cursor, Gemini CLI and Grok Build.
 
 How well it works, measured on scenario sets written by a separate session
 that never saw the detector: on the newest set, written after all tuning and

@@ -62,6 +62,7 @@ pub struct Daemon {
     codex: Mapper,
     cursor: Mapper,
     gemini: Mapper,
+    grok: Mapper,
     cfg: AnomalyConfig,
     /// When each agent was last heard from, for idle removal.
     last_seen: HashMap<String, f64>,
@@ -129,6 +130,7 @@ impl Daemon {
             codex: Mapper::new(Tool::Codex),
             cursor: Mapper::new(Tool::Cursor),
             gemini: Mapper::new(Tool::Gemini),
+            grok: Mapper::new(Tool::Grok),
             cfg: AnomalyConfig::default(),
             last_seen: HashMap::new(),
             needs: HashMap::new(),
@@ -187,6 +189,7 @@ impl Daemon {
                 self.codex.forget(id);
                 self.cursor.forget(id);
                 self.gemini.forget(id);
+                self.grok.forget(id);
             }
             MsgBody::Attention { id, reason: Reason::NeedsYou, message, time, .. } => {
                 if self.store.agent(id).is_some() {
@@ -232,6 +235,7 @@ impl Daemon {
             Tool::Codex => &mut self.codex,
             Tool::Cursor => &mut self.cursor,
             Tool::Gemini => &mut self.gemini,
+            Tool::Grok => &mut self.grok,
         };
         let out = mapper.map_hook_in(body, app, now);
         self.emit(out, now)
@@ -273,6 +277,7 @@ impl Daemon {
         finished.extend(self.codex.flush(now));
         finished.extend(self.cursor.flush(now));
         finished.extend(self.gemini.flush(now));
+        finished.extend(self.grok.flush(now));
         self.emit(finished, now);
         for e in self.store.health_tick(now, true, &self.cfg) {
             let (id, name, a, resolved) = match e {
@@ -296,7 +301,8 @@ impl Daemon {
                         .app_of(&id)
                         .or_else(|| self.codex.app_of(&id))
                         .or_else(|| self.cursor.app_of(&id))
-                        .or_else(|| self.gemini.app_of(&id));
+                        .or_else(|| self.gemini.app_of(&id))
+                        .or_else(|| self.grok.app_of(&id));
                     self.log.attention(&id, reason, a.message.clone(), app, now);
                 }
             }
@@ -487,6 +493,7 @@ pub fn router(state: Shared, port: u16) -> Router {
         .route("/v1/hooks/codex", post(codex_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
         .route("/v1/hooks/cursor", post(cursor_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
         .route("/v1/hooks/gemini", post(gemini_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
+        .route("/v1/hooks/grok", post(grok_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
         // Accepted so exporters configured for every signal don't error; not read yet.
         .route("/v1/metrics", post(|| async { Json(serde_json::json!({})) }))
         .route("/v1/traces", post(|| async { Json(serde_json::json!({})) }))
@@ -559,10 +566,28 @@ async fn gemini_hook(state: State<Shared>, headers: HeaderMap, body: Bytes) -> R
     hook_from(Tool::Gemini, state, headers, body)
 }
 
+/// A Grok Build hook (the commands `agentstat connect grok` adds post each
+/// one's JSON input, with Grok's session id and event from the environment).
+async fn grok_hook(state: State<Shared>, headers: HeaderMap, body: Bytes) -> Response {
+    hook_from(Tool::Grok, state, headers, body)
+}
+
 fn hook_from(tool: Tool, State(state): State<Shared>, headers: HeaderMap, body: Bytes) -> Response {
-    let Ok(v) = serde_json::from_slice::<Value>(&body) else {
+    let Ok(mut v) = serde_json::from_slice::<Value>(&body) else {
         return (StatusCode::BAD_REQUEST, "invalid JSON").into_response();
     };
+    if tool == Tool::Grok
+        && let Some(o) = v.as_object_mut()
+    {
+        for (header, key) in [
+            ("x-agentstat-grok-session", crate::grok::SESSION_FALLBACK),
+            ("x-agentstat-grok-event", crate::grok::EVENT_FALLBACK),
+        ] {
+            if let Some(h) = headers.get(header).and_then(|h| h.to_str().ok()).filter(|h| !h.is_empty()) {
+                o.insert(key.into(), Value::String(h.into()));
+            }
+        }
+    }
     // The app the session runs in (the plugin sends its bundle id), to bring it forward.
     let app = headers.get("x-agentstat-app").and_then(|h| h.to_str().ok());
     state.lock().unwrap_or_else(|e| e.into_inner()).ingest_hook_from(tool, &v, app, now_ms());

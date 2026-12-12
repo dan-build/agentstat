@@ -7,6 +7,7 @@ pub mod claude;
 pub mod client;
 pub mod cursor;
 pub mod gemini;
+pub mod grok;
 pub mod history;
 pub mod loops;
 pub mod otlp;
