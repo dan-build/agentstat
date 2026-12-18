@@ -184,6 +184,17 @@ pub struct Place {
     pub cwd: Option<String>,
 }
 
+/// A hook's agent key: its session, or `<session>/<subagent>` for a
+/// subagent's calls (as the mapper keys them).
+pub fn hook_key(v: &serde_json::Value) -> Option<String> {
+    let str_of = |k: &str| v.get(k).and_then(|x| x.as_str()).filter(|x| !x.is_empty() && x.len() <= MAX_ID_LEN);
+    let sid = str_of("session_id")?;
+    Some(match str_of("agent_id") {
+        Some(a) => format!("{sid}/{a}"),
+        None => sid.to_string(),
+    })
+}
+
 /// Hook body keys the service adds from the hook command's headers.
 pub const PLACE_KEYS: [&str; 3] = ["agentstat_tty", "agentstat_term", "agentstat_term_session"];
 

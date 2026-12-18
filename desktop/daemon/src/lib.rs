@@ -11,6 +11,7 @@ pub mod grok;
 pub mod history;
 pub mod loops;
 pub mod otlp;
+pub mod permission;
 pub mod server;
 pub mod setup;
 pub mod stream;

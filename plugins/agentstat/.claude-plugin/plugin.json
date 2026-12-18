@@ -1,6 +1,6 @@
 {
   "name": "agentstat",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Every Claude Code session and subagent, live in AgentStat: turns, tools and their outcomes as they happen.",
   "author": { "name": "dan-build", "url": "https://github.com/dan-build" },
   "homepage": "https://agentstat.sdaniel.cc",

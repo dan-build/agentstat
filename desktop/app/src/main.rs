@@ -291,6 +291,8 @@ impl AgentStatApp {
                         // Anything the agent does after asking means it was answered.
                         if self.needs.get(&id).is_some_and(|(since, ..)| t > *since) {
                             self.needs.remove(&id);
+                            // Its Allow and Deny would do nothing now.
+                            notify::withdraw(&format!("{id}|needs-you|"));
                         }
                         // A new turn (the person stepped in), or the turn is over.
                         if matches!(event, agentstat_core::Event::Start { .. } | agentstat_core::Event::Finish { .. })
@@ -306,7 +308,7 @@ impl AgentStatApp {
                         let band = config.map(|c| c.expected_tokens_per_sec);
                         self.store.describe(&id, name, color, band, now);
                     }
-                    Message::Attention { id, reason, message, app, time } => {
+                    Message::Attention { id, reason, message, app, time, request, detail } => {
                         if reason == "needs-you" {
                             self.needs.insert(id.clone(), (time, message.clone(), app.clone()));
                         }
@@ -344,7 +346,19 @@ impl AgentStatApp {
                                 format!("{name} · {what}")
                             };
                             let agent = (reason != "budget").then_some(id.as_str());
-                            notify::post(&format!("{id}|{reason}|{time}"), &title, &message, agent, app.as_deref());
+                            let key = format!("{id}|{reason}|{time}");
+                            let _ = match &request {
+                                Some(r) => notify::ask(
+                                    &key,
+                                    &title,
+                                    &message,
+                                    detail.as_deref().unwrap_or(""),
+                                    &id,
+                                    app.as_deref(),
+                                    r,
+                                ),
+                                None => notify::post(&key, &title, &message, agent, app.as_deref()),
+                            };
                         }
                     }
                     Message::Remove { id } => {

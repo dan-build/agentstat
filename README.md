@@ -754,6 +754,19 @@ the menu bar:
   agents are working. Its menu lists them; choose one that needs you to jump
   to its session. An agent going in circles counts as needing you until its
   turn ends or you send it your next prompt.
+- **Answer from the notification** (Claude Code, opt in): run
+  `agentstat answer on`, and a permission prompt's notification shows what
+  the agent wants to run, with **Allow** (and **Deny** in its menu). The
+  prompt in the terminal stays up and works as always; whichever you answer
+  first wins, and the other is let go. The notification comes when Claude
+  Code's own does, about 6 seconds in, so a prompt you answer at the keyboard
+  never pops one up. Keep the buttons on screen by setting AgentStat to
+  Alerts in System Settings → Notifications. Anything on your Mac that can
+  reach 127.0.0.1 could answer a waiting prompt (as it could type into your
+  terminal); a web page can't. While on, the command a prompt would run is
+  in the service's live stream (local only) so the app can show it.
+  `agentstat answer off` turns it off. Needs the plugin 0.4.0 or later. Two
+  prompts for the same tool at once: only the latest has the buttons.
 - **Closing the window** hides AgentStat; it keeps watching from the menu bar.
   Quit from the menu bar item or with Cmd-Q.
 

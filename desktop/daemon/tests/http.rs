@@ -558,3 +558,156 @@ fn a_session_s_place_comes_from_the_hook_headers_and_only_from_them() {
     let (status, _) = request(port, "GET", "/v1/place?id=claude:s1", "evil.example", &[], "");
     assert_eq!(status, 403);
 }
+
+/// Start the router with `setup` applied to the service first.
+fn start_with(setup: impl FnOnce(&mut Daemon) + Send + 'static) -> u16 {
+    let std_listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = std_listener.local_addr().unwrap().port();
+    std_listener.set_nonblocking(true).unwrap();
+    std::thread::spawn(move || {
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        rt.block_on(async move {
+            let listener = tokio::net::TcpListener::from_std(std_listener).unwrap();
+            let mut d = Daemon::new();
+            setup(&mut d);
+            let state = Arc::new(Mutex::new(d));
+            spawn_ticker(state.clone());
+            axum::serve(listener, router(state, port)).await.unwrap();
+        });
+    });
+    port
+}
+
+/// What the live stream has sent so far (read for a moment).
+fn stream_so_far(port: u16) -> String {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    s.set_read_timeout(Some(Duration::from_millis(400))).unwrap();
+    write!(s, "GET /v1/stream HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAccept: text/event-stream\r\n\r\n").unwrap();
+    let mut buf = Vec::new();
+    let mut chunk = [0u8; 8192];
+    while let Ok(n) = s.read(&mut chunk) {
+        if n == 0 {
+            break;
+        }
+        buf.extend_from_slice(&chunk[..n]);
+    }
+    String::from_utf8_lossy(&buf).into_owned()
+}
+
+fn permission_prompt(session: &str) -> String {
+    serde_json::json!({"session_id": session, "cwd": "/Users/me/code/shop", "hook_event_name": "PermissionRequest",
+        "tool_name": "Bash", "tool_input": {"command": "rm -rf build", "description": "Remove the build folder"},
+        "permission_suggestions": []})
+    .to_string()
+}
+
+#[test]
+fn a_permission_prompt_returns_at_once_when_answering_is_off() {
+    let port = start();
+    let host = format!("127.0.0.1:{port}");
+    let json = [("Content-Type", "application/json")];
+    let started = std::time::Instant::now();
+    let (status, resp) = request(port, "POST", "/v1/hooks/claude/permission", &host, &json, &permission_prompt("s1"));
+    assert_eq!((status, body(&resp)), (204, ""));
+    assert!(started.elapsed() < Duration::from_secs(1));
+}
+
+#[test]
+fn a_permission_prompt_is_answered_from_the_notification_or_released_by_the_terminal() {
+    let dir = std::env::temp_dir().join(format!("agentstat-answer-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let flag = dir.join("answer");
+    std::fs::write(&flag, "on").unwrap();
+    let port = start_with(move |d| d.set_answer_file(Some(flag)));
+    let host = format!("127.0.0.1:{port}");
+    let json = [("Content-Type", "application/json")];
+    let hook = |event: &str, extra: serde_json::Value| {
+        let mut v = serde_json::json!({"session_id": "s1", "cwd": "/Users/me/code/shop", "hook_event_name": event});
+        v.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        request(port, "POST", "/v1/hooks/claude", &host, &json, &v.to_string()).0
+    };
+    hook("UserPromptSubmit", serde_json::json!({}));
+    hook("PreToolUse", serde_json::json!({"tool_name": "Bash", "tool_use_id": "t1"}));
+
+    // The hook waits…
+    let waiting = {
+        let host = host.clone();
+        std::thread::spawn(move || {
+            request(
+                port,
+                "POST",
+                "/v1/hooks/claude/permission",
+                &host,
+                &[("Content-Type", "application/json")],
+                &permission_prompt("s1"),
+            )
+        })
+    };
+    std::thread::sleep(Duration::from_millis(200));
+    // …and Claude Code's own "needs your permission" goes out answerable, with the command.
+    hook("Notification", serde_json::json!({"notification_type": "permission_prompt", "message": "x"}));
+    let live = stream_so_far(port);
+    let line = live.lines().find(|l| l.contains("\"request\"")).expect("an answerable attention");
+    let data: Value = serde_json::from_str(line.trim_start_matches("data: ")).unwrap();
+    let m = &data["m"];
+    assert_eq!(m["reason"], "needs-you");
+    assert_eq!(m["detail"], "Remove the build folder\n$ rm -rf build");
+    let req = m["request"].as_str().unwrap().to_string();
+    // A web page can't answer it.
+    let (status, _) = request(
+        port,
+        "POST",
+        "/v1/permission",
+        &host,
+        &[("Content-Type", "application/json"), ("Origin", "https://evil.example")],
+        &serde_json::json!({"request": req, "behavior": "allow"}).to_string(),
+    );
+    assert_eq!(status, 403);
+    // Allow, from the notification: the hook replies with Claude Code's decision.
+    let (status, _) = request(
+        port,
+        "POST",
+        "/v1/permission",
+        &host,
+        &json,
+        &serde_json::json!({"request": req, "behavior": "allow"}).to_string(),
+    );
+    assert_eq!(status, 204);
+    let (status, resp) = waiting.join().unwrap();
+    assert_eq!(status, 200);
+    let d: Value = serde_json::from_str(body(&resp)).unwrap();
+    assert_eq!(d["hookSpecificOutput"]["decision"]["behavior"], "allow");
+    // Answered once only.
+    let (status, _) = request(
+        port,
+        "POST",
+        "/v1/permission",
+        &host,
+        &json,
+        &serde_json::json!({"request": req, "behavior": "deny"}).to_string(),
+    );
+    assert_eq!(status, 410);
+
+    // Next prompt, answered in the terminal: the call runs, the hook is let go empty.
+    let waiting = {
+        let host = host.clone();
+        std::thread::spawn(move || {
+            request(
+                port,
+                "POST",
+                "/v1/hooks/claude/permission",
+                &host,
+                &[("Content-Type", "application/json")],
+                &permission_prompt("s1"),
+            )
+        })
+    };
+    std::thread::sleep(Duration::from_millis(200));
+    hook("PostToolUse", serde_json::json!({"tool_name": "Read"}));
+    std::thread::sleep(Duration::from_millis(100));
+    assert!(!waiting.is_finished(), "another tool finishing doesn't answer this prompt");
+    hook("PostToolUse", serde_json::json!({"tool_name": "Bash", "tool_use_id": "t1"}));
+    let (status, resp) = waiting.join().unwrap();
+    assert_eq!((status, body(&resp)), (204, ""));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -55,6 +55,12 @@ pub enum Body {
         #[serde(skip_serializing_if = "Option::is_none")]
         app: Option<String>,
         time: f64,
+        /// A permission prompt that can be answered from the notification
+        /// (`POST /v1/permission`), and what it would run.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        request: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
     },
 }
 
@@ -146,7 +152,32 @@ impl EventLog {
         app: Option<String>,
         now: f64,
     ) -> Arc<Message> {
-        self.emit(Body::Attention { id: id.to_string(), reason, message, app, time: now }, now)
+        self.emit(
+            Body::Attention { id: id.to_string(), reason, message, app, time: now, request: None, detail: None },
+            now,
+        )
+    }
+
+    /// A permission prompt that can be answered from the notification.
+    pub fn ask(
+        &mut self,
+        id: &str,
+        message: String,
+        app: Option<String>,
+        request: String,
+        detail: String,
+        now: f64,
+    ) -> Arc<Message> {
+        let body = Body::Attention {
+            id: id.to_string(),
+            reason: crate::claude::Reason::NeedsYou,
+            message,
+            app,
+            time: now,
+            request: Some(request),
+            detail: Some(detail),
+        };
+        self.emit(body, now)
     }
 
     /// Remove an agent, with its history, from clients.
