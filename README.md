@@ -812,6 +812,13 @@ calls and anomalies. The service keeps a week of these days on your Mac, in
 `~/Library/Application Support/AgentStat/history/`. It keeps names and numbers
 only, never prompt or response text.
 
+**Your week, as a card.** `agentstat week` adds up the last 7 days; with
+`--card` it draws them as a square image on your Desktop, ready to post: hours
+your agents worked, sessions, which agents, and the loops and stalls AgentStat
+caught. It shows no project names and no cost unless you add `--projects` or
+`--cost`. In the menu bar: **Share this week…**. Loops and "needed me" are
+counted from this version on, so a week that began before it shows fewer.
+
 `agentstat budget --cost 20` sets a daily budget (or `--tokens 2M`, or both).
 The app notifies you at 80% and again at 100%, once each a day. `agentstat budget`
 shows today against it; `agentstat budget off` removes it.
