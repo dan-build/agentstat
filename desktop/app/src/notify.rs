@@ -1,6 +1,6 @@
 //! macOS notifications: an agent needs you, finished a long turn, failed,
-//! stalled or ran away. Clicking one brings forward the app the session runs
-//! in (Terminal, iTerm, VS Code, …) when the plugin reported it.
+//! stalled or ran away. Clicking one brings forward the session: its terminal
+//! tab or editor window when the service knows it, else the app it runs in.
 //!
 //! Uses `NSUserNotificationCenter`: deprecated, but it needs no permission
 //! prompt or signing identity, which an ad-hoc signed app can't rely on with
@@ -15,8 +15,9 @@ use objc::declare::ClassDecl;
 use objc::runtime::{BOOL, Class, Object, Sel, YES};
 use objc::{class, msg_send, sel, sel_impl};
 
-/// The user-info key holding the bundle id to bring forward.
+/// The user-info keys: the bundle id to bring forward, and the agent.
 const APP_KEY: &CStr = c"app";
+const ID_KEY: &CStr = c"id";
 
 unsafe fn ns_string(s: &str) -> *mut Object {
     let c = CString::new(s.replace('\0', "")).unwrap_or_default();
@@ -31,23 +32,20 @@ unsafe fn rust_string(ns: *mut Object) -> Option<String> {
     (!p.is_null()).then(|| unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned())
 }
 
-/// Clicked: bring the session's app forward.
+/// Clicked: bring the session forward.
 extern "C" fn did_activate(_this: &Object, _sel: Sel, _center: *mut Object, note: *mut Object) {
     unsafe {
         let info: *mut Object = msg_send![note, userInfo];
-        // No session app (a budget alert): bring AgentStat back, even hidden.
+        // Not about a session (a budget alert): bring AgentStat back, even hidden.
         if info.is_null() {
             crate::menubar::show_app();
             return;
         }
-        let key = ns_string(APP_KEY.to_str().unwrap_or("app"));
-        let app: *mut Object = msg_send![info, objectForKey: key];
-        if let Some(id) = rust_string(app)
-            && !id.is_empty()
-            && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
-        {
-            let _ = std::process::Command::new("/usr/bin/open").args(["-b", &id]).spawn();
-        }
+        let get = |k: &CStr| {
+            let v: *mut Object = msg_send![info, objectForKey: ns_string(k.to_str().unwrap_or(""))];
+            rust_string(v).filter(|s| !s.is_empty())
+        };
+        crate::focus::bring_forward(get(ID_KEY), get(APP_KEY));
     }
 }
 
@@ -106,8 +104,9 @@ pub fn prepare() {
 
 /// Post a notification. `key` identifies it: without a distinct identifier
 /// macOS treats a new notification as an update of the last one and shows
-/// no banner. `app` is the bundle id to bring forward on click.
-pub fn post(key: &str, title: &str, body: &str, app: Option<&str>) -> bool {
+/// no banner. `agent` is the session to bring forward on click, `app` the
+/// bundle id it runs in.
+pub fn post(key: &str, title: &str, body: &str, agent: Option<&str>, app: Option<&str>) -> bool {
     let debug = std::env::var_os("AGENTSTAT_DEBUG").is_some();
     let Some(c) = center() else {
         if debug {
@@ -123,10 +122,13 @@ pub fn post(key: &str, title: &str, body: &str, app: Option<&str>) -> bool {
         let _: () = msg_send![n, setIdentifier: ns_string(key)];
         let _: () = msg_send![n, setTitle: ns_string(title)];
         let _: () = msg_send![n, setInformativeText: ns_string(body)];
-        if let Some(a) = app {
-            let info: *mut Object = msg_send![class!(NSDictionary),
-                dictionaryWithObject: ns_string(a)
-                forKey: ns_string(APP_KEY.to_str().unwrap_or("app"))];
+        if agent.is_some() || app.is_some() {
+            let info: *mut Object = msg_send![class!(NSMutableDictionary), dictionary];
+            for (k, v) in [(APP_KEY, app), (ID_KEY, agent)] {
+                if let Some(v) = v {
+                    let _: () = msg_send![info, setObject: ns_string(v) forKey: ns_string(k.to_str().unwrap_or(""))];
+                }
+            }
             let _: () = msg_send![n, setUserInfo: info];
         }
         let _: () = msg_send![c, deliverNotification: n];

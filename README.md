@@ -740,13 +740,19 @@ the menu bar:
 
 - **Notifications** when a session waits for your permission or answer,
   finishes a turn that took a minute or more, ends with an error, has a
-  critical stall or runaway, or is [going in circles](#going-in-circles). Click one to bring forward the app the session
-  runs in (Terminal, iTerm, VS Code, …). Turn them off in System Settings →
-  Notifications → AgentStat; when they're off, the app and `agentstat doctor`
-  say so.
+  critical stall or runaway, or is [going in circles](#going-in-circles). Click one to jump to the session: for
+  Claude Code in iTerm or Terminal, its exact tab; in VS Code, Cursor or
+  Windsurf, the window of its project (its git repository); anywhere else,
+  the app it runs in. The first jump to a tab asks whether AgentStat may
+  control that terminal (and may ask again after an update, since the app
+  isn't signed with an Apple identity); without it, the terminal just comes
+  forward. Inside tmux, or when the editor has a different folder open than
+  the repository, the app comes forward instead. Turn
+  notifications off in System Settings → Notifications → AgentStat; when
+  they're off, the app and `agentstat doctor` say so.
 - **The menu bar item** shows who needs you ("1 needs you"), else how many
-  agents are working. Its menu lists them; choose one that needs you to bring
-  its app forward. An agent going in circles counts as needing you until its
+  agents are working. Its menu lists them; choose one that needs you to jump
+  to its session. An agent going in circles counts as needing you until its
   turn ends or you send it your next prompt.
 - **Closing the window** hides AgentStat; it keeps watching from the menu bar.
   Quit from the menu bar item or with Cmd-Q.

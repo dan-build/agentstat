@@ -408,6 +408,17 @@ impl Daemon {
         self.history.save(now);
     }
 
+    /// Where an agent runs (its subagents run where it does).
+    pub fn place(&self, id: &str) -> Option<crate::claude::Place> {
+        let main = match id.split_once('/') {
+            Some((m, _)) => m,
+            None => id,
+        };
+        [&self.claude, &self.codex, &self.cursor, &self.gemini, &self.grok]
+            .iter()
+            .find_map(|m| m.place_of(id).filter(|p| *p != Default::default()).or_else(|| m.place_of(main)))
+    }
+
     /// The list served at /v1/agents.
     pub fn snapshot(&self, now: f64) -> Snapshot {
         let agents = self
@@ -498,6 +509,7 @@ pub fn router(state: Shared, port: u16) -> Router {
         .route("/v1/metrics", post(|| async { Json(serde_json::json!({})) }))
         .route("/v1/traces", post(|| async { Json(serde_json::json!({})) }))
         .route("/v1/agents", get(agents))
+        .route("/v1/place", get(place))
         .route("/v1/history", get(history_day))
         .route("/v1/stream", get(stream))
         .layer(DefaultBodyLimit::max(MAX_BODY))
@@ -576,6 +588,21 @@ fn hook_from(tool: Tool, State(state): State<Shared>, headers: HeaderMap, body: 
     let Ok(mut v) = serde_json::from_slice::<Value>(&body) else {
         return (StatusCode::BAD_REQUEST, "invalid JSON").into_response();
     };
+    // Where the session runs (the plugin sends its terminal and tab).
+    if let Some(o) = v.as_object_mut() {
+        for (header, key) in [
+            ("x-agentstat-tty", "agentstat_tty"),
+            ("x-agentstat-term", "agentstat_term"),
+            ("x-agentstat-term-session", "agentstat_term_session"),
+        ] {
+            o.remove(key);
+            if let Some(h) =
+                headers.get(header).and_then(|h| h.to_str().ok()).and_then(|h| crate::claude::place_value(key, h))
+            {
+                o.insert(key.into(), Value::String(h));
+            }
+        }
+    }
     if tool == Tool::Grok
         && let Some(o) = v.as_object_mut()
     {
@@ -593,6 +620,20 @@ fn hook_from(tool: Tool, State(state): State<Shared>, headers: HeaderMap, body: 
     state.lock().unwrap_or_else(|e| e.into_inner()).ingest_hook_from(tool, &v, app, now_ms());
     // An empty 2xx: nothing for the agent to act on.
     StatusCode::NO_CONTENT.into_response()
+}
+
+#[derive(Deserialize)]
+struct PlaceQuery {
+    id: String,
+}
+
+/// Where an agent runs, for the app to bring it forward on a click. Not
+/// readable from a web page: no CORS headers, and the Host check above.
+async fn place(State(state): State<Shared>, Query(q): Query<PlaceQuery>) -> Response {
+    match state.lock().unwrap_or_else(|e| e.into_inner()).place(&q.id) {
+        Some(p) => Json(p).into_response(),
+        None => (StatusCode::NOT_FOUND, "no such agent").into_response(),
+    }
 }
 
 async fn agents(State(state): State<Shared>) -> Json<Snapshot> {

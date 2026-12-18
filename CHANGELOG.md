@@ -2,6 +2,18 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Jump to the session.** Clicking a notification, or an agent that needs
+  you in the menu bar, brings forward that session's own tab in iTerm or
+  Terminal, or its project's window in VS Code, Cursor or Windsurf; else the
+  app it runs in, as before. The Claude Code plugin (0.3.0) now sends the
+  session's terminal and tab when a session starts and with each prompt; the
+  service keeps them and the app asks for them on a click (`GET /v1/place`,
+  not readable from a web page). Other agents still bring their app forward.
+
 ## [0.11.0] — 2026-12-12
 
 ### Added

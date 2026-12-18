@@ -26,6 +26,8 @@
 	<string>public.app-category.developer-tools</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>AgentStat brings forward the terminal tab an agent runs in when you click its notification.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

@@ -510,3 +510,51 @@ fn gemini_cli_hooks_and_telemetry_become_one_agent() {
     assert_eq!(a.total_tokens, 80.0);
     assert!(!body(&resp).contains("never kept"));
 }
+
+#[test]
+fn a_session_s_place_comes_from_the_hook_headers_and_only_from_them() {
+    let port = start();
+    let host = format!("127.0.0.1:{port}");
+    let place = |id: &str| {
+        let (status, resp) = request(port, "GET", &format!("/v1/place?id={id}"), "localhost", &[], "");
+        (status, serde_json::from_str::<serde_json::Value>(body(&resp)).unwrap_or_default())
+    };
+    // A body can't set where a session runs; only the plugin's headers do.
+    let hook = serde_json::json!({"session_id": "s1", "cwd": "/Users/me/code/shop", "hook_event_name": "SessionStart",
+        "agentstat_tty": "ttys999"})
+    .to_string();
+    let headers = [
+        ("Content-Type", "application/json"),
+        ("X-AgentStat-App", "com.googlecode.iterm2"),
+        ("X-AgentStat-Tty", "ttys004"),
+        ("X-AgentStat-Term", "iTerm.app"),
+        ("X-AgentStat-Term-Session", "w0t2p0:6A1B2C3D-0000-4E5F-8A9B-0123456789AB"),
+    ];
+    let (status, _) = request(port, "POST", "/v1/hooks/claude", &host, &headers, &hook);
+    assert_eq!(status, 204);
+    let (status, p) = place("claude:s1");
+    assert_eq!(status, 200);
+    assert_eq!(
+        p,
+        serde_json::json!({"app": "com.googlecode.iterm2", "tty": "ttys004", "term": "iTerm.app",
+            "termSession": "w0t2p0:6A1B2C3D-0000-4E5F-8A9B-0123456789AB", "cwd": "/Users/me/code/shop"})
+    );
+    // Junk in a header is dropped, and what was known stays.
+    let junk = [
+        ("Content-Type", "application/json"),
+        ("X-AgentStat-Tty", "??"),
+        ("X-AgentStat-Term", "x\"; do shell script \"rm"),
+        ("X-AgentStat-Term-Session", "a b"),
+    ];
+    let hook =
+        serde_json::json!({"session_id": "s1", "cwd": "/Users/me/code/shop", "hook_event_name": "UserPromptSubmit"});
+    request(port, "POST", "/v1/hooks/claude", &host, &junk, &hook.to_string());
+    let (_, p) = place("claude:s1");
+    assert_eq!((p["tty"].as_str(), p["term"].as_str()), (Some("ttys004"), Some("iTerm.app")));
+    // A subagent runs where its session does; an unknown agent has no place.
+    assert_eq!(place("claude:s1/agent-7").1["tty"], "ttys004");
+    assert_eq!(place("claude:nope").0, 404);
+    // Not readable from a web page by another name.
+    let (status, _) = request(port, "GET", "/v1/place?id=claude:s1", "evil.example", &[], "");
+    assert_eq!(status, 403);
+}

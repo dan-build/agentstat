@@ -677,7 +677,10 @@ mod tests {
         without_durations(&"0a".repeat(30_000));
         without_durations(&"a-1-".repeat(15_000));
         without_durations(&"1-".repeat(30_000));
-        assert!(start.elapsed().as_secs_f64() < 1.0);
+        // Linear takes well under a second even in a debug build; a quadratic
+        // scan of these would take minutes. The slack is for a busy machine
+        // (tests run in parallel).
+        assert!(start.elapsed().as_secs_f64() < 5.0);
     }
 
     #[test]

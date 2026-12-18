@@ -1,12 +1,12 @@
 {
-  "description": "Reports turns, tools, subagents and permission prompts to the local AgentStat service (127.0.0.1 only), with the app the session runs in. Each hook is one local request of a few milliseconds, in order; nothing happens when the service isn't running.",
+  "description": "Reports turns, tools, subagents and permission prompts to the local AgentStat service (127.0.0.1 only), with the app and terminal tab the session runs in. Each hook is one local request of a few milliseconds, in order; nothing happens when the service isn't running.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "curl -s -m 1 -o /dev/null -H \"Content-Type: application/json\" -H \"X-AgentStat-App: ${__CFBundleIdentifier:-}\" --data-binary @- \"http://127.0.0.1:${AGENTSTAT_PORT:-4318}/v1/hooks/claude\" || true",
+            "command": "curl -s -m 1 -o /dev/null -H \"Content-Type: application/json\" -H \"X-AgentStat-App: ${__CFBundleIdentifier:-}\" -H \"X-AgentStat-Tty: $(ps -o tty= -p $PPID 2>/dev/null)\" -H \"X-AgentStat-Term: ${TERM_PROGRAM:-}\" -H \"X-AgentStat-Term-Session: ${ITERM_SESSION_ID:-${TERM_SESSION_ID:-}}\" --data-binary @- \"http://127.0.0.1:${AGENTSTAT_PORT:-4318}/v1/hooks/claude\" || true",
             "timeout": 2
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "curl -s -m 1 -o /dev/null -H \"Content-Type: application/json\" -H \"X-AgentStat-App: ${__CFBundleIdentifier:-}\" --data-binary @- \"http://127.0.0.1:${AGENTSTAT_PORT:-4318}/v1/hooks/claude\" || true",
+            "command": "curl -s -m 1 -o /dev/null -H \"Content-Type: application/json\" -H \"X-AgentStat-App: ${__CFBundleIdentifier:-}\" -H \"X-AgentStat-Tty: $(ps -o tty= -p $PPID 2>/dev/null)\" -H \"X-AgentStat-Term: ${TERM_PROGRAM:-}\" -H \"X-AgentStat-Term-Session: ${ITERM_SESSION_ID:-${TERM_SESSION_ID:-}}\" --data-binary @- \"http://127.0.0.1:${AGENTSTAT_PORT:-4318}/v1/hooks/claude\" || true",
             "timeout": 2
           }
         ]

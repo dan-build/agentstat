@@ -150,6 +150,8 @@ struct Session {
     turn_since: Option<f64>,
     /// The app the session runs in (bundle id from the plugin), if known.
     app: Option<String>,
+    /// Where exactly it runs (terminal tab, folder), to bring it forward.
+    place: Place,
     /// When the model call in flight started (Codex reports its tokens
     /// separately from its timing).
     call_since: Option<f64>,
@@ -157,6 +159,46 @@ struct Session {
     prompted: bool,
     /// When a hook last came for it.
     heard: f64,
+}
+
+/// Where a session runs, as exactly as its hooks tell: enough for the app to
+/// bring forward its terminal tab or its project's editor window. Never sent
+/// in the stream; the app asks for it when the person clicks.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Place {
+    /// The app's bundle id.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub app: Option<String>,
+    /// The agent's terminal ("ttys003").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tty: Option<String>,
+    /// `TERM_PROGRAM` ("iTerm.app", "Apple_Terminal", "vscode").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub term: Option<String>,
+    /// iTerm's session id ("w0t1p0:UUID") or Terminal's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub term_session: Option<String>,
+    /// The working directory.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+}
+
+/// Hook body keys the service adds from the hook command's headers.
+pub const PLACE_KEYS: [&str; 3] = ["agentstat_tty", "agentstat_term", "agentstat_term_session"];
+
+/// A header value fit to keep: short, and only characters such ids use.
+pub fn place_value(key: &str, v: &str) -> Option<String> {
+    let v = v.trim();
+    let v = if key == "agentstat_tty" { v.strip_prefix("/dev/").unwrap_or(v) } else { v };
+    let ok = match key {
+        "agentstat_tty" => v
+            .strip_prefix("ttys")
+            .is_some_and(|n| !n.is_empty() && n.len() <= 4 && n.bytes().all(|b| b.is_ascii_digit())),
+        "agentstat_term" => v.len() <= 40 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)),
+        _ => v.len() <= 80 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b":-".contains(&b)),
+    };
+    (ok && !v.is_empty()).then(|| v.to_string())
 }
 
 /// Turns one coding agent's hooks and telemetry into AgentStat events.
@@ -534,19 +576,21 @@ impl Mapper {
     /// [`map_hook`](Self::map_hook), with the bundle id of the app the session
     /// runs in (Terminal, iTerm, VS Code, …) when the plugin sent it.
     pub fn map_hook_in(&mut self, v: &serde_json::Value, app: Option<&str>, now: f64) -> Vec<Output> {
-        if self.tool == Tool::Cursor {
-            return crate::cursor::translate(self, v)
-                .iter()
-                .flat_map(|shaped| self.map_shaped(shaped, app, now))
-                .collect();
+        let mut shaped = match self.tool {
+            Tool::Cursor => crate::cursor::translate(self, v),
+            Tool::Gemini => crate::gemini::translate(v),
+            Tool::Grok => crate::grok::translate(v),
+            Tool::Claude | Tool::Codex => return self.map_shaped(v, app, now),
+        };
+        // Where it runs, from the hook command's headers, survives translation.
+        for s in &mut shaped {
+            for k in PLACE_KEYS {
+                if let (Some(x), Some(o)) = (v.get(k), s.as_object_mut()) {
+                    o.insert(k.into(), x.clone());
+                }
+            }
         }
-        if self.tool == Tool::Gemini {
-            return crate::gemini::translate(v).iter().flat_map(|shaped| self.map_shaped(shaped, app, now)).collect();
-        }
-        if self.tool == Tool::Grok {
-            return crate::grok::translate(v).iter().flat_map(|shaped| self.map_shaped(shaped, app, now)).collect();
-        }
-        self.map_shaped(v, app, now)
+        shaped.iter().flat_map(|s| self.map_shaped(s, app, now)).collect()
     }
 
     /// Whether a session has a tool call open with this id (Cursor's turn marker).
@@ -616,6 +660,18 @@ impl Mapper {
                 && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
         }) {
             s.app = Some(a.to_string());
+        }
+        if let Some(c) = v.get("cwd").and_then(|c| c.as_str()).filter(|c| c.starts_with('/') && c.len() <= 1024) {
+            s.place.cwd = Some(c.to_string());
+        }
+        for k in PLACE_KEYS {
+            if let Some(x) = v.get(k).and_then(|x| x.as_str()).and_then(|x| place_value(k, x)) {
+                match k {
+                    "agentstat_tty" => s.place.tty = Some(x),
+                    "agentstat_term" => s.place.term = Some(x),
+                    _ => s.place.term_session = Some(x),
+                }
+            }
         }
         // Built from names and timings only (and a loop's command name): Claude
         // Code's own message text isn't forwarded.
@@ -758,6 +814,12 @@ impl Mapper {
             out.push(Output::Attention { id: agent.agent_id(&key), reason, message, app: s.app.clone(), time: now });
         }
         out
+    }
+
+    /// Where a session runs, by agent id.
+    pub fn place_of(&self, agent_id: &str) -> Option<Place> {
+        let s = agent_id.strip_prefix(self.tool.prefix()).and_then(|k| self.sessions.get(k))?;
+        Some(Place { app: s.app.clone(), ..s.place.clone() })
     }
 
     /// The app a session runs in, by agent id (for detector notifications).

@@ -1,6 +1,7 @@
 //! The menu bar item: how many agents are working and how many need you, with
-//! a menu listing them. Choosing an agent that needs you brings forward the
-//! app it runs in; anything else opens AgentStat.
+//! a menu listing them. Choosing an agent that needs you brings forward its
+//! session (its terminal tab, or the app it runs in); anything else opens
+//! AgentStat.
 // The Objective-C macros check a cfg this crate doesn't declare.
 #![allow(unexpected_cfgs)]
 
@@ -15,7 +16,9 @@ use objc::{class, msg_send, sel, sel_impl};
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     pub text: String,
-    /// The bundle id to bring forward (an agent waiting on you), else AgentStat.
+    /// The agent to bring forward (one waiting on you), else AgentStat.
+    pub id: Option<String>,
+    /// The bundle id it runs in, if known.
     pub app: Option<String>,
     /// Shown first and marked: it needs you.
     pub needs_you: bool,
@@ -80,17 +83,37 @@ extern "C" fn open_app(_this: &Object, _sel: Sel, _sender: *mut Object) {
     show_app();
 }
 
+/// Separates the agent id from the bundle id in a menu item's represented object.
+const SEP: char = '\u{1f}';
+
 extern "C" fn open_line(_this: &Object, _sel: Sel, sender: *mut Object) {
-    let id = unsafe {
+    let what = unsafe {
         let o: *mut Object = msg_send![sender, representedObject];
         rust_string(o)
     };
-    match id {
-        Some(id) if !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-') => {
-            let _ = std::process::Command::new("/usr/bin/open").args(["-b", &id]).spawn();
+    match what.as_deref().and_then(|w| w.split_once(SEP)) {
+        Some((id, app)) => {
+            let some = |s: &str| (!s.is_empty()).then(|| s.to_string());
+            crate::focus::bring_forward(some(id), some(app));
         }
-        _ => show_app(),
+        None => show_app(),
     }
+}
+
+/// [`show_app`] from any thread (AppKit only works on the main one).
+pub fn show_app_later() {
+    unsafe extern "C" {
+        static _dispatch_main_q: std::ffi::c_void;
+        fn dispatch_async_f(
+            queue: *const std::ffi::c_void,
+            context: *mut std::ffi::c_void,
+            work: extern "C" fn(*mut std::ffi::c_void),
+        );
+    }
+    extern "C" fn work(_: *mut std::ffi::c_void) {
+        show_app();
+    }
+    unsafe { dispatch_async_f(&raw const _dispatch_main_q, std::ptr::null_mut(), work) };
 }
 
 extern "C" fn quit(_this: &Object, _sel: Sel, _sender: *mut Object) {
@@ -222,8 +245,9 @@ impl MenuBar {
             }
             for l in &state.lines {
                 let it = add(&l.text, sel!(openLine:), true);
-                if let Some(app) = &l.app {
-                    let _: () = msg_send![it, setRepresentedObject: ns_string(app)];
+                if l.id.is_some() || l.app.is_some() {
+                    let what = format!("{}{SEP}{}", l.id.as_deref().unwrap_or(""), l.app.as_deref().unwrap_or(""));
+                    let _: () = msg_send![it, setRepresentedObject: ns_string(&what)];
                 }
                 // NSControlStateValueOn: a check mark flags who needs you.
                 if l.needs_you {
