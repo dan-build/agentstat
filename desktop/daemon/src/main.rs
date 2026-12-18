@@ -6,6 +6,7 @@
 //!   agentstat today              what each project did today
 //!   agentstat budget --cost 20   a daily budget, with an alert at 80% and 100%
 //!   agentstat answer on          answer Claude Code's permission prompts from notifications
+//!   agentstat week --card        the last 7 days, as a card to share
 //!   agentstat serve              run the service in the foreground
 //!   agentstat connect claude     set Claude Code up to report here (asks first)
 //!   agentstat connect codex      the same for Codex
@@ -58,6 +59,12 @@ Usage:
                                  A daily budget for cost and/or output tokens
                                  (e.g. --tokens 2M). The app notifies at 80%
                                  and at 100%. Without options: today against it.
+  agentstat week [--card [PATH]] [--projects] [--cost]
+                                 The last 7 days added up. --card draws it as a
+                                 square image to share (on the Desktop, or at
+                                 PATH): hours worked, sessions, agents, loops
+                                 and stalls caught. Project names and cost only
+                                 with --projects / --cost.
   agentstat answer on|off        Answer Claude Code's permission prompts from
                                  the notification: it shows the command, with
                                  Allow and Deny. The terminal's prompt still
@@ -98,6 +105,8 @@ fn main() -> ExitCode {
     let mut confirm = setup::Confirm::default();
     let mut date: Option<String> = None;
     let (mut cost, mut tokens): (Option<f64>, Option<f64>) = (None, None);
+    let mut card: Option<Option<std::path::PathBuf>> = None;
+    let mut card_options = agentstat_daemon::card::Options::default();
     let mut i = 0;
     while i < rest.len() {
         match rest[i].as_str() {
@@ -125,6 +134,20 @@ fn main() -> ExitCode {
                     tokens = Some(v);
                 }
                 i += 2;
+            }
+            "--card" if cmd == "week" => {
+                // An optional path: the next argument, unless it's another option.
+                let path = rest.get(i + 1).filter(|p| !p.starts_with('-')).map(std::path::PathBuf::from);
+                i += 1 + usize::from(path.is_some());
+                card = Some(path);
+            }
+            "--projects" if cmd == "week" => {
+                card_options.projects = true;
+                i += 1;
+            }
+            "--cost" if cmd == "week" => {
+                card_options.cost = true;
+                i += 1;
             }
             "--" if cmd == "run" => {
                 i += 1;
@@ -155,6 +178,7 @@ fn main() -> ExitCode {
         "today" => today(port, date.as_deref()),
         "budget" => budget(port, word, cost, tokens),
         "answer" => answer(port, word),
+        "week" => week(port, card, card_options),
         "mcp" => mcp(port),
         "connect" => setup::connect(word, port, confirm),
         "disconnect" => setup::disconnect(word, port, confirm),
@@ -445,6 +469,75 @@ fn parse_amount(s: &str) -> Option<f64> {
         _ => (s.as_str(), 1.0),
     };
     num.parse::<f64>().ok().map(|v| v * mul).filter(|v| v.is_finite() && *v > 0.0)
+}
+
+/// `agentstat week`: the kept days added up, and with `--card` drawn to share.
+fn week(port: u16, card: Option<Option<std::path::PathBuf>>, options: agentstat_daemon::card::Options) -> ExitCode {
+    use agentstat_core::history::{Day, week as add_up};
+    use agentstat_daemon::card;
+    #[derive(serde::Deserialize)]
+    struct Dates {
+        #[serde(default)]
+        dates: Vec<String>,
+    }
+    let today = match client::get(port, "/v1/history") {
+        Ok(b) => b,
+        Err(_) if !client::is_up(port) => {
+            return fail(&format!("no AgentStat service on port {port} (start it with `agentstat serve`)"));
+        }
+        Err(e) => return fail(&format!("couldn't read the history: {e}")),
+    };
+    let dates = serde_json::from_str::<Dates>(&today).map(|d| d.dates).unwrap_or_default();
+    let mut days: Vec<Day> = Vec::new();
+    for d in dates.iter().take(7) {
+        if let Ok(body) = client::get(port, &format!("/v1/history?date={d}"))
+            && let Ok(day) = serde_json::from_str::<Day>(&body)
+        {
+            days.push(day);
+        }
+    }
+    if days.is_empty()
+        && let Ok(day) = serde_json::from_str::<Day>(&today)
+    {
+        days.push(day);
+    }
+    let w = add_up(&days);
+    if w.active_days == 0 {
+        if card.is_some() {
+            return fail("nothing recorded in the last 7 days yet, so there's no card to draw");
+        }
+        println!("Nothing recorded in the last 7 days yet.");
+        return ExitCode::SUCCESS;
+    }
+    println!("{} · {} day{}", card::range(&w.first, &w.last), w.active_days, if w.active_days == 1 { "" } else { "s" });
+    println!("  working      {}", card::hours(w.working_ms));
+    println!("  sessions     {} ({} subagents)", w.sessions, w.subagents);
+    for (agent, ms) in &w.by_agent {
+        println!("    {agent:<12} {}", card::hours(*ms));
+    }
+    println!("  tokens       {}", card::count(w.output_tokens));
+    if w.cost_usd > 0.0 {
+        println!("  cost         ${:.2}", w.cost_usd);
+    }
+    println!("  loops caught {}   stalls caught {}   needed you {}", w.loops, w.stalls, w.asks);
+    if let Some((day, ms)) = &w.busiest {
+        println!("  busiest      {day} ({})", card::hours(*ms));
+    }
+    let Some(path) = card else { return ExitCode::SUCCESS };
+    let path = match path {
+        Some(p) => p,
+        None => match std::env::var_os("HOME").filter(|h| !h.is_empty()) {
+            Some(h) => std::path::PathBuf::from(h).join("Desktop").join(format!("agentstat-week-{}.png", w.last)),
+            None => return fail("HOME isn't set; give the card a path: agentstat week --card PATH"),
+        },
+    };
+    match card::png(&card::svg(&w, options), &path) {
+        Ok(()) => {
+            println!("\nCard: {}", path.display());
+            ExitCode::SUCCESS
+        }
+        Err(e) => fail(&e),
+    }
 }
 
 /// `agentstat answer on|off`: answer permission prompts from notifications.

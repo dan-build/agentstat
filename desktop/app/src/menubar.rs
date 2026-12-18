@@ -79,6 +79,42 @@ pub fn hide_app() {
     }
 }
 
+/// Draw the week's card with the bundled `agentstat` and show it in Finder.
+extern "C" fn share_week(_this: &Object, _sel: Sel, _sender: *mut Object) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    if BUSY.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(|| {
+        make_week_card();
+        BUSY.store(false, Ordering::SeqCst);
+    });
+}
+
+/// Draw it, then show it in Finder; anything wrong (no service, nothing
+/// recorded yet): AgentStat's window instead, where the week shows.
+fn make_week_card() {
+    {
+        let Some(cli) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join("agentstat"))) else { return };
+        let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_default();
+        let out = home.join("Desktop").join("agentstat-week.png");
+        let port = crate::focus::port().unwrap_or(4318).to_string();
+        let made = std::process::Command::new(&cli)
+            .args(["week", "--port", &port, "--card"])
+            .arg(&out)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success());
+        if made {
+            let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(&out).status();
+        } else {
+            show_app_later();
+        }
+    }
+}
+
 extern "C" fn open_app(_this: &Object, _sel: Sel, _sender: *mut Object) {
     show_app();
 }
@@ -129,6 +165,7 @@ fn target_class() -> &'static Class {
         let mut decl = ClassDecl::new("AgentStatMenuTarget", class!(NSObject)).expect("class registered once");
         unsafe {
             decl.add_method(sel!(openApp:), open_app as extern "C" fn(&Object, Sel, *mut Object));
+            decl.add_method(sel!(shareWeek:), share_week as extern "C" fn(&Object, Sel, *mut Object));
             decl.add_method(sel!(openLine:), open_line as extern "C" fn(&Object, Sel, *mut Object));
             decl.add_method(sel!(quit:), quit as extern "C" fn(&Object, Sel, *mut Object));
         }
@@ -256,6 +293,7 @@ impl MenuBar {
             }
             let sep: *mut Object = msg_send![class!(NSMenuItem), separatorItem];
             let _: () = msg_send![menu, addItem: sep];
+            add("Share this week…", sel!(shareWeek:), true);
             add("Open AgentStat", sel!(openApp:), true);
             add("Quit AgentStat", sel!(quit:), true);
             let _: () = msg_send![self.item, setMenu: menu];

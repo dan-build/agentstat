@@ -20,6 +20,12 @@ All notable changes to AgentStat are documented here. Format follows [Keep a Cha
   waits on the service (`POST /v1/hooks/claude/permission`), which replies
   at once when this is off; the app answers with `POST /v1/permission`.
   Attention messages for such prompts carry `request` and `detail`.
+- **Your week, as a card.** `agentstat week` adds up the last 7 days, and
+  `agentstat week --card` (or **Share this week…** in the menu bar) draws them
+  as a 1080×1080 PNG to share: hours worked, sessions, which agents, loops and
+  stalls caught, how often they needed you, tokens. No project names or cost
+  unless asked (`--projects`, `--cost`). Drawn as SVG and rendered by Quick
+  Look, so nothing extra is installed. Day records gain `loops` and `asks`.
 
 ## [0.11.0] — 2026-12-12
 

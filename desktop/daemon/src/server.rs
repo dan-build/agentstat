@@ -198,7 +198,18 @@ impl Daemon {
             }
             MsgBody::Attention { id, reason: Reason::NeedsYou, message, time, .. } => {
                 if self.store.agent(id).is_some() {
-                    self.needs.insert(id.clone(), (*time, message.clone()));
+                    // One wait, one count (a prompt can be reported twice).
+                    let fresh = self.needs.insert(id.clone(), (*time, message.clone())).is_none();
+                    if fresh && let Some(r) = self.history.record(id, None, now) {
+                        r.asks += 1;
+                    }
+                }
+            }
+            MsgBody::Attention { id, reason: Reason::Looping, .. } => {
+                if self.store.agent(id).is_some()
+                    && let Some(r) = self.history.record(id, None, now)
+                {
+                    r.loops += 1;
                 }
             }
             MsgBody::Attention { .. } => {}

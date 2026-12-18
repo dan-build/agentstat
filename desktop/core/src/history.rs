@@ -23,6 +23,10 @@ pub struct Record {
     pub stalls: u64,
     pub runaways: u64,
     pub thrash: u64,
+    /// Times it was caught going in circles.
+    pub loops: u64,
+    /// Times it stopped to wait on the person (a permission prompt, a question).
+    pub asks: u64,
 }
 
 impl Record {
@@ -174,9 +178,132 @@ pub fn summarize(day: &Day) -> (Vec<Row>, Row) {
     (rows, total)
 }
 
+/// Several days added up: what `agentstat week` and its card show.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Week {
+    /// The first and last date with anything recorded.
+    pub first: String,
+    pub last: String,
+    /// Days with anything recorded.
+    pub active_days: usize,
+    pub sessions: usize,
+    pub subagents: usize,
+    pub working_ms: f64,
+    pub output_tokens: f64,
+    pub cost_usd: f64,
+    pub tools: u64,
+    pub errors: u64,
+    /// Stalls and runaways caught.
+    pub stalls: u64,
+    pub loops: u64,
+    pub asks: u64,
+    /// Time working by agent ("Claude Code", "Codex", …), most first.
+    pub by_agent: Vec<(String, f64)>,
+    /// Time working by project, most first.
+    pub projects: Vec<(String, f64)>,
+    /// The day with the most time working, and how much.
+    pub busiest: Option<(String, f64)>,
+}
+
+/// Which coding agent an agent id belongs to, for people.
+pub fn agent_label(id: &str) -> &'static str {
+    match id.split(':').next().unwrap_or("") {
+        "claude" => "Claude Code",
+        "codex" => "Codex",
+        "cursor" => "Cursor",
+        "gemini" => "Gemini CLI",
+        "grok" => "Grok Build",
+        _ => "Other",
+    }
+}
+
+/// Add up `days` (any order; empty ones are skipped).
+pub fn week(days: &[Day]) -> Week {
+    let mut w = Week::default();
+    let mut by_agent: BTreeMap<&'static str, f64> = BTreeMap::new();
+    let mut projects: BTreeMap<String, f64> = BTreeMap::new();
+    let mut dates: Vec<&str> = Vec::new();
+    // A session that ran past midnight is in two days: counted once.
+    let (mut sessions, mut subagents): (HashSet<&str>, HashSet<&str>) = (HashSet::new(), HashSet::new());
+    for day in days.iter().filter(|d| !d.agents.is_empty()) {
+        dates.push(&day.date);
+        let mut day_ms = 0.0;
+        for (id, r) in &day.agents {
+            w.output_tokens += r.output_tokens;
+            w.cost_usd += r.cost_usd;
+            w.tools += r.tools;
+            w.errors += r.errors;
+            w.stalls += r.stalls + r.runaways;
+            w.loops += r.loops;
+            w.asks += r.asks;
+            // Time working is the sessions' own: a subagent works while its
+            // session waits on it, so adding both would count that time twice.
+            if id.contains('/') {
+                subagents.insert(id);
+                continue;
+            }
+            sessions.insert(id);
+            day_ms += r.working_ms;
+            *by_agent.entry(agent_label(id)).or_default() += r.working_ms;
+            *projects.entry(r.project().to_string()).or_default() += r.working_ms;
+        }
+        w.working_ms += day_ms;
+        if w.busiest.as_ref().is_none_or(|(_, ms)| day_ms > *ms) {
+            w.busiest = Some((day.date.clone(), day_ms));
+        }
+    }
+    w.sessions = sessions.len();
+    w.subagents = subagents.len();
+    dates.sort_unstable();
+    w.active_days = dates.len();
+    w.first = dates.first().map(|d| d.to_string()).unwrap_or_default();
+    w.last = dates.last().map(|d| d.to_string()).unwrap_or_default();
+    let ranked = |m: Vec<(String, f64)>| {
+        let mut v: Vec<(String, f64)> = m.into_iter().filter(|(_, ms)| *ms > 0.0).collect();
+        v.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        v
+    };
+    w.by_agent = ranked(by_agent.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
+    w.projects = ranked(projects.into_iter().collect());
+    w
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_week_adds_up_its_days() {
+        let rec = |name: &str, working_ms: f64| Record {
+            name: name.into(),
+            working_ms,
+            output_tokens: 1000.0,
+            loops: 1,
+            asks: 2,
+            stalls: 1,
+            ..Record::default()
+        };
+        let mut mon = Day { date: "2026-12-14".into(), ..Day::default() };
+        mon.agents.insert("claude:s1".into(), rec("api", 3_600_000.0));
+        mon.agents.insert("claude:s1/a1".into(), rec("api · Explore", 600_000.0));
+        mon.agents.insert("codex:c1".into(), rec("web", 1_800_000.0));
+        let mut wed = Day { date: "2026-12-16".into(), ..Day::default() };
+        wed.agents.insert("claude:s2".into(), rec("api", 7_200_000.0));
+        // s1 ran past midnight into Tuesday: still one session.
+        let mut tue = Day { date: "2026-12-15".into(), ..Day::default() };
+        tue.agents.insert("claude:s1".into(), Record { working_ms: 0.0, ..rec("api", 0.0) });
+        let empty = Day { date: "2026-12-13".into(), ..Day::default() };
+        let w = week(&[wed, empty, tue, mon]);
+        assert_eq!((w.first.as_str(), w.last.as_str(), w.active_days), ("2026-12-14", "2026-12-16", 3));
+        assert_eq!((w.sessions, w.subagents), (3, 1));
+        // The subagent's 10 minutes were inside its session's hour.
+        assert_eq!(w.working_ms, 12_600_000.0);
+        assert_eq!((w.loops, w.asks, w.stalls), (5, 10, 5));
+        assert_eq!(w.by_agent, vec![("Claude Code".into(), 10_800_000.0), ("Codex".into(), 1_800_000.0)]);
+        assert_eq!(w.projects[0], ("api".into(), 10_800_000.0));
+        assert_eq!(w.busiest, Some(("2026-12-16".into(), 7_200_000.0)));
+        assert_eq!(week(&[]), Week::default());
+    }
 
     #[test]
     fn budget_alerts_come_once_per_step_and_skip_a_passed_step() {

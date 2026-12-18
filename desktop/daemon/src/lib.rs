@@ -3,6 +3,7 @@
 //! serves both — the agent list as JSON, the stream as Server-Sent Events in
 //! the format the npm library's `connectSse` reads.
 
+pub mod card;
 pub mod claude;
 pub mod client;
 pub mod cursor;
