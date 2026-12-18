@@ -15,9 +15,18 @@ use objc::declare::ClassDecl;
 use objc::runtime::{BOOL, Class, Object, Sel, YES};
 use objc::{class, msg_send, sel, sel_impl};
 
-/// The user-info keys: the bundle id to bring forward, and the agent.
+/// The user-info keys: the bundle id to bring forward, the agent, and a
+/// permission prompt that can be answered from the notification.
 const APP_KEY: &CStr = c"app";
 const ID_KEY: &CStr = c"id";
+const REQUEST_KEY: &CStr = c"request";
+/// The Deny action's identifier (Allow is the action button itself).
+const DENY: &str = "deny";
+
+/// How the person acted on a notification (`NSUserNotificationActivationType`).
+const CONTENTS_CLICKED: i64 = 1;
+const ACTION_BUTTON_CLICKED: i64 = 2;
+const ADDITIONAL_ACTION_CLICKED: i64 = 4;
 
 unsafe fn ns_string(s: &str) -> *mut Object {
     let c = CString::new(s.replace('\0', "")).unwrap_or_default();
@@ -45,8 +54,35 @@ extern "C" fn did_activate(_this: &Object, _sel: Sel, _center: *mut Object, note
             let v: *mut Object = msg_send![info, objectForKey: ns_string(k.to_str().unwrap_or(""))];
             rust_string(v).filter(|s| !s.is_empty())
         };
-        crate::focus::bring_forward(get(ID_KEY), get(APP_KEY));
+        let kind: i64 = msg_send![note, activationType];
+        let deny = || {
+            let a: *mut Object = msg_send![note, additionalActivationAction];
+            if a.is_null() {
+                return false;
+            }
+            let id: *mut Object = msg_send![a, identifier];
+            rust_string(id).as_deref() == Some(DENY)
+        };
+        match (get(REQUEST_KEY), kind) {
+            (Some(r), ACTION_BUTTON_CLICKED) => answer(r, true),
+            (Some(r), ADDITIONAL_ACTION_CLICKED) if deny() => answer(r, false),
+            (_, CONTENTS_CLICKED) | (None, _) => crate::focus::bring_forward(get(ID_KEY), get(APP_KEY)),
+            _ => {}
+        }
     }
+}
+
+/// Send the person's answer to the service (off the main thread). A prompt
+/// already answered in the terminal just says so; nothing else happens.
+fn answer(request: String, allow: bool) {
+    let Some(port) = crate::focus::port() else { return };
+    std::thread::spawn(move || {
+        let body = serde_json::json!({"request": request, "behavior": if allow { "allow" } else { "deny" }});
+        let status = crate::feed::post_json(port, "/v1/permission", &body.to_string());
+        if std::env::var_os("AGENTSTAT_DEBUG").is_some() {
+            eprintln!("notify: answered {} → {status:?}", if allow { "allow" } else { "deny" });
+        }
+    });
 }
 
 /// Shown even while AgentStat is the frontmost app.
@@ -98,6 +134,66 @@ pub fn prepare() {
     if let Some(c) = center() {
         unsafe {
             let _: () = msg_send![c, removeAllDeliveredNotifications];
+        }
+    }
+}
+
+/// A permission prompt the person can answer here: Allow (the button) and
+/// Deny (its menu), with what it would run. Clicking the notification itself
+/// jumps to the session, as any other does.
+pub fn ask(
+    key: &str,
+    title: &str,
+    subtitle: &str,
+    detail: &str,
+    agent: &str,
+    app: Option<&str>,
+    request: &str,
+) -> bool {
+    let Some(c) = center() else { return false };
+    unsafe {
+        let n: *mut Object = msg_send![class!(NSUserNotification), new];
+        let _: () = msg_send![n, setIdentifier: ns_string(key)];
+        let _: () = msg_send![n, setTitle: ns_string(title)];
+        let _: () = msg_send![n, setSubtitle: ns_string(subtitle)];
+        let _: () = msg_send![n, setInformativeText: ns_string(detail)];
+        let _: () = msg_send![n, setHasActionButton: YES];
+        let _: () = msg_send![n, setActionButtonTitle: ns_string("Allow")];
+        let _: () = msg_send![n, setOtherButtonTitle: ns_string("Later")];
+        let deny: *mut Object = msg_send![class!(NSUserNotificationAction),
+            actionWithIdentifier: ns_string(DENY) title: ns_string("Deny")];
+        let actions: *mut Object = msg_send![class!(NSArray), arrayWithObject: deny];
+        let _: () = msg_send![n, setAdditionalActions: actions];
+        let info: *mut Object = msg_send![class!(NSMutableDictionary), dictionary];
+        for (k, v) in [(APP_KEY, app), (ID_KEY, Some(agent)), (REQUEST_KEY, Some(request))] {
+            if let Some(v) = v {
+                let _: () = msg_send![info, setObject: ns_string(v) forKey: ns_string(k.to_str().unwrap_or(""))];
+            }
+        }
+        let _: () = msg_send![n, setUserInfo: info];
+        let _: () = msg_send![c, deliverNotification: n];
+        let _: () = msg_send![n, release];
+    }
+    true
+}
+
+/// Take back delivered notifications whose identifier starts with `prefix`
+/// (a prompt answered elsewhere: its buttons would do nothing).
+pub fn withdraw(prefix: &str) {
+    let Some(c) = center() else { return };
+    unsafe {
+        let delivered: *mut Object = msg_send![c, deliveredNotifications];
+        let count: usize = msg_send![delivered, count];
+        let mut gone = Vec::new();
+        for i in 0..count {
+            let n: *mut Object = msg_send![delivered, objectAtIndex: i];
+            let id: *mut Object = msg_send![n, identifier];
+            if rust_string(id).is_some_and(|id| id.starts_with(prefix)) {
+                gone.push(n);
+            }
+        }
+        for n in gone {
+            let _: () = msg_send![c, removeDeliveredNotification: n];
         }
     }
 }

@@ -32,7 +32,7 @@ pub fn local_date(ms: f64) -> String {
     format!("{:04}-{:02}-{:02}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday)
 }
 
-fn support_dir() -> Option<PathBuf> {
+pub(crate) fn support_dir() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").filter(|h| !h.is_empty())?;
     Some(Path::new(&home).join("Library/Application Support/AgentStat"))
 }

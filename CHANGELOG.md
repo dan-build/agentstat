@@ -13,6 +13,13 @@ All notable changes to AgentStat are documented here. Format follows [Keep a Cha
   session's terminal and tab when a session starts and with each prompt; the
   service keeps them and the app asks for them on a click (`GET /v1/place`,
   not readable from a web page). Other agents still bring their app forward.
+- **Answer from the notification** (Claude Code, opt in with
+  `agentstat answer on`). A permission prompt's notification shows what the
+  agent wants to run, with Allow and Deny. The terminal's prompt stays up;
+  the first answer wins. The plugin (0.4.0) adds a PermissionRequest hook that
+  waits on the service (`POST /v1/hooks/claude/permission`), which replies
+  at once when this is off; the app answers with `POST /v1/permission`.
+  Attention messages for such prompts carry `request` and `detail`.
 
 ## [0.11.0] — 2026-12-12
 

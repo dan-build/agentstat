@@ -79,6 +79,9 @@ pub struct Daemon {
     budget_file: Option<std::path::PathBuf>,
     budget_seen: Option<std::time::SystemTime>,
     budget_checked: f64,
+    /// Permission prompts waiting on a notification, and whether that's on.
+    permissions: crate::permission::Permissions,
+    answer_file: Option<std::path::PathBuf>,
     /// Anomaly episodes open now, so one counts once in history (the store
     /// reports an episode again when it escalates).
     open_episodes: std::collections::HashSet<(String, &'static str)>,
@@ -123,6 +126,8 @@ impl Daemon {
             budget_file: None,
             budget_seen: None,
             budget_checked: f64::NEG_INFINITY,
+            permissions: Default::default(),
+            answer_file: None,
             open_episodes: Default::default(),
             log: EventLog::default(),
             store: Store::new(Vec::new(), StoreOptions::default(), now_ms()),
@@ -230,6 +235,21 @@ impl Daemon {
 
     /// One hook call from `tool` (Claude Code or Codex), with the app the session runs in.
     pub fn ingest_hook_from(&mut self, tool: Tool, body: &Value, app: Option<&str>, now: f64) -> usize {
+        // A Claude Code prompt waiting on a notification is over once its call
+        // ran or was denied, or the turn ended: answered in the terminal.
+        if tool == Tool::Claude
+            && let Some(key) = crate::claude::hook_key(body)
+        {
+            let id = tool.agent_id(&key);
+            let name = body.get("tool_name").and_then(Value::as_str);
+            match body.get("hook_event_name").and_then(Value::as_str).unwrap_or_default() {
+                "PostToolUse" | "PostToolUseFailure" | "PermissionDenied" => self.permissions.release(&id, name),
+                "Stop" | "StopFailure" | "UserPromptSubmit" | "SessionEnd" | "SubagentStop" => {
+                    self.permissions.release(&id, None)
+                }
+                _ => {}
+            }
+        }
         let mapper = match tool {
             Tool::Claude => &mut self.claude,
             Tool::Codex => &mut self.codex,
@@ -250,6 +270,14 @@ impl Daemon {
                 Output::Event { id, event } => {
                     n += 1;
                     self.log.push(&id, event, now)
+                }
+                // Claude Code's "needs your permission", for a prompt that can be
+                // answered from the notification: with the request and command.
+                Output::Attention { id, reason: Reason::NeedsYou, message, app, time } => {
+                    match self.permissions.waiting(&id).map(|(r, d)| (r.to_string(), d.to_string())) {
+                        Some((request, detail)) => self.log.ask(&id, message, app, request, detail, time),
+                        None => self.log.attention(&id, Reason::NeedsYou, message, app, time),
+                    }
                 }
                 Output::Attention { id, reason, message, app, time } => {
                     self.log.attention(&id, reason, message, app, time)
@@ -419,6 +447,34 @@ impl Daemon {
             .find_map(|m| m.place_of(id).filter(|p| *p != Default::default()).or_else(|| m.place_of(main)))
     }
 
+    /// Answer permission prompts from notifications while `file` exists.
+    pub fn set_answer_file(&mut self, file: Option<std::path::PathBuf>) {
+        self.answer_file = file;
+    }
+
+    /// A Claude Code permission prompt, to wait on (None: not answering
+    /// from notifications, so the hook returns at once).
+    pub fn ask(&mut self, body: &Value) -> Option<(String, String, tokio::sync::oneshot::Receiver<Option<Value>>)> {
+        if !crate::permission::enabled(self.answer_file.as_deref()) {
+            return None;
+        }
+        let id = Tool::Claude.agent_id(&crate::claude::hook_key(body)?);
+        let tool = body.get("tool_name").and_then(Value::as_str).unwrap_or_default();
+        let detail = crate::permission::detail(tool, body.get("tool_input").unwrap_or(&Value::Null));
+        let (request, rx) = self.permissions.ask(&id, tool, detail);
+        Some((id, request, rx))
+    }
+
+    /// The person's answer from a notification; false if it no longer waits.
+    pub fn answer(&mut self, request: &str, allow: bool) -> bool {
+        self.permissions.answer(request, allow)
+    }
+
+    /// A hook that gave up waiting.
+    pub fn expire(&mut self, id: &str, request: &str) {
+        self.permissions.expire(id, request);
+    }
+
     /// The list served at /v1/agents.
     pub fn snapshot(&self, now: f64) -> Snapshot {
         let agents = self
@@ -501,6 +557,8 @@ pub fn router(state: Shared, port: u16) -> Router {
         .route("/healthz", get(|| async { "ok" }))
         .route("/v1/logs", post(logs))
         .route("/v1/hooks/claude", post(hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
+        .route("/v1/hooks/claude/permission", post(permission_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
+        .route("/v1/permission", post(answer))
         .route("/v1/hooks/codex", post(codex_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
         .route("/v1/hooks/cursor", post(cursor_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
         .route("/v1/hooks/gemini", post(gemini_hook).layer(DefaultBodyLimit::max(MAX_HOOK_BODY)))
@@ -561,6 +619,45 @@ async fn logs(State(state): State<Shared>, headers: HeaderMap, body: Bytes) -> R
 /// A Claude Code hook (the AgentStat plugin posts each one's JSON input).
 async fn hook(state: State<Shared>, headers: HeaderMap, body: Bytes) -> Response {
     hook_from(Tool::Claude, state, headers, body)
+}
+
+/// Claude Code's PermissionRequest hook: waits for an answer from a
+/// notification (when that's on), replying with Claude Code's decision; an
+/// empty reply leaves the prompt to the terminal.
+async fn permission_hook(State(state): State<Shared>, body: Bytes) -> Response {
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else {
+        return (StatusCode::BAD_REQUEST, "invalid JSON").into_response();
+    };
+    let asked = state.lock().unwrap_or_else(|e| e.into_inner()).ask(&v);
+    let Some((id, request, rx)) = asked else { return StatusCode::NO_CONTENT.into_response() };
+    match tokio::time::timeout(Duration::from_millis(crate::permission::WAIT_MS), rx).await {
+        Ok(Ok(Some(decision))) => Json(decision).into_response(),
+        Ok(_) => StatusCode::NO_CONTENT.into_response(),
+        Err(_) => {
+            state.lock().unwrap_or_else(|e| e.into_inner()).expire(&id, &request);
+            StatusCode::NO_CONTENT.into_response()
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Answer {
+    request: String,
+    behavior: String,
+}
+
+/// The person's answer to a permission prompt, from a notification.
+async fn answer(State(state): State<Shared>, Json(a): Json<Answer>) -> Response {
+    let allow = match a.behavior.as_str() {
+        "allow" => true,
+        "deny" => false,
+        _ => return (StatusCode::BAD_REQUEST, "behavior is allow or deny").into_response(),
+    };
+    if state.lock().unwrap_or_else(|e| e.into_inner()).answer(&a.request, allow) {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        (StatusCode::GONE, "that prompt was answered or is over").into_response()
+    }
 }
 
 /// A Codex hook (the commands `agentstat connect codex` adds post each one's JSON input).
@@ -768,7 +865,9 @@ pub fn spawn_ticker(state: Shared) {
 
 /// Run the service until Ctrl-C (or SIGTERM).
 pub async fn serve(port: u16) -> std::io::Result<()> {
-    let state: Shared = Arc::new(Mutex::new(Daemon::with_files(history::dir_for(port), history::budget_file(port))));
+    let mut daemon = Daemon::with_files(history::dir_for(port), history::budget_file(port));
+    daemon.set_answer_file(crate::permission::answer_file(port));
+    let state: Shared = Arc::new(Mutex::new(daemon));
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     spawn_ticker(state.clone());
     let shutdown = async {

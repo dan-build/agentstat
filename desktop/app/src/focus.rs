@@ -19,6 +19,10 @@ pub fn set_port(port: u16) {
     let _ = PORT.set(port);
 }
 
+pub fn port() -> Option<u16> {
+    PORT.get().copied()
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Place {

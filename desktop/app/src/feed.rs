@@ -55,6 +55,22 @@ pub(crate) fn get(port: u16, path: &str) -> Option<String> {
     (ok && !head.to_ascii_lowercase().contains("transfer-encoding: chunked")).then(|| body.to_string())
 }
 
+/// One short JSON POST to the service; its status code.
+pub(crate) fn post_json(port: u16, path: &str, body: &str) -> Option<u16> {
+    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(500)).ok()?;
+    s.set_read_timeout(Some(Duration::from_secs(3))).ok()?;
+    write!(
+        s,
+        "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+    .ok()?;
+    let mut raw = Vec::new();
+    s.read_to_end(&mut raw).ok()?;
+    String::from_utf8_lossy(&raw).lines().next()?.split_whitespace().nth(1)?.parse().ok()
+}
+
 /// Read a day of history (today when `date` is None) on a background thread;
 /// the answer arrives as [`Feed::History`].
 pub fn fetch_history(port: u16, date: Option<String>, request: u64, tx: UnboundedSender<Feed>) {
@@ -92,6 +108,12 @@ pub enum Message {
         message: String,
         app: Option<String>,
         time: f64,
+        /// A permission prompt that can be answered from the notification,
+        /// and what it would run.
+        #[serde(default)]
+        request: Option<String>,
+        #[serde(default)]
+        detail: Option<String>,
     },
 }
 

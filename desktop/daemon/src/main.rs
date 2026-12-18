@@ -5,6 +5,7 @@
 //!   agentstat status             the table once
 //!   agentstat today              what each project did today
 //!   agentstat budget --cost 20   a daily budget, with an alert at 80% and 100%
+//!   agentstat answer on          answer Claude Code's permission prompts from notifications
 //!   agentstat serve              run the service in the foreground
 //!   agentstat connect claude     set Claude Code up to report here (asks first)
 //!   agentstat connect codex      the same for Codex
@@ -57,6 +58,11 @@ Usage:
                                  A daily budget for cost and/or output tokens
                                  (e.g. --tokens 2M). The app notifies at 80%
                                  and at 100%. Without options: today against it.
+  agentstat answer on|off        Answer Claude Code's permission prompts from
+                                 the notification: it shows the command, with
+                                 Allow and Deny. The terminal's prompt still
+                                 works; the first answer wins. Without on|off:
+                                 whether it's on.
   agentstat serve [--port N]     Run the service in the foreground.
   agentstat service install|uninstall|status
                                  Start the service at login (launchd), or stop.
@@ -87,7 +93,7 @@ fn main() -> ExitCode {
     // first other argument (or after `--`), and everything from there is its own.
     // Setup commands take one word (`connect claude`, `service install`) and
     // --yes / --dry-run, anywhere after the command.
-    let takes_word = matches!(cmd.as_str(), "connect" | "disconnect" | "service" | "budget");
+    let takes_word = matches!(cmd.as_str(), "connect" | "disconnect" | "service" | "budget" | "answer");
     let mut word: Option<&str> = None;
     let mut confirm = setup::Confirm::default();
     let mut date: Option<String> = None;
@@ -148,6 +154,7 @@ fn main() -> ExitCode {
         "status" => status(port),
         "today" => today(port, date.as_deref()),
         "budget" => budget(port, word, cost, tokens),
+        "answer" => answer(port, word),
         "mcp" => mcp(port),
         "connect" => setup::connect(word, port, confirm),
         "disconnect" => setup::disconnect(word, port, confirm),
@@ -438,6 +445,36 @@ fn parse_amount(s: &str) -> Option<f64> {
         _ => (s.as_str(), 1.0),
     };
     num.parse::<f64>().ok().map(|v| v * mul).filter(|v| v.is_finite() && *v > 0.0)
+}
+
+/// `agentstat answer on|off`: answer permission prompts from notifications.
+fn answer(port: u16, word: Option<&str>) -> ExitCode {
+    let Some(path) = agentstat_daemon::permission::answer_file(port) else { return fail("HOME isn't set") };
+    let result = match word {
+        Some("on") => path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(&path, "Answer Claude Code's permission prompts from notifications.\n")),
+        Some("off") => match std::fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        },
+        None => Ok(()),
+        Some(other) => return fail(&format!("unexpected argument `{other}` (answer takes on or off)")),
+    };
+    if let Err(e) = result {
+        return fail(&format!("couldn't change {}: {e}", path.display()));
+    }
+    if path.exists() {
+        println!(
+            "On: Claude Code's permission prompts show Allow and Deny on the notification, with the command.\n\
+             The prompt in the terminal still works; the first answer wins. Needs the AgentStat plugin 0.4.0 or later.\n\
+             Turn off with: agentstat answer off"
+        );
+    } else {
+        println!("Off: notifications only tell you a session needs you. Turn on with: agentstat answer on");
+    }
+    ExitCode::SUCCESS
 }
 
 fn budget(port: u16, word: Option<&str>, cost: Option<f64>, tokens: Option<f64>) -> ExitCode {
