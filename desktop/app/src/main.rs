@@ -5,6 +5,7 @@
 
 mod chart;
 mod feed;
+mod focus;
 mod menubar;
 mod notify;
 mod theme;
@@ -174,6 +175,7 @@ fn new_store() -> Store {
 impl AgentStatApp {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let port = std::env::var("AGENTSTAT_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(4318);
+        focus::set_port(port);
         let (tx, mut rx) = futures::channel::mpsc::unbounded();
         let feed_tx = tx.clone();
         feed::spawn(port, tx);
@@ -341,7 +343,8 @@ impl AgentStatApp {
                             } else {
                                 format!("{name} · {what}")
                             };
-                            notify::post(&format!("{id}|{reason}|{time}"), &title, &message, app.as_deref());
+                            let agent = (reason != "budget").then_some(id.as_str());
+                            notify::post(&format!("{id}|{reason}|{time}"), &title, &message, agent, app.as_deref());
                         }
                     }
                     Message::Remove { id } => {
@@ -374,6 +377,7 @@ impl AgentStatApp {
                 state.needs_you += 1;
                 state.lines.push(menubar::Line {
                     text: format!("{} — {message}", a.name),
+                    id: Some(a.id.clone()),
                     app: app.clone(),
                     needs_you: true,
                 });
@@ -390,7 +394,7 @@ impl AgentStatApp {
                 } else {
                     format!("{} — {word}", a.name)
                 };
-                working.push(menubar::Line { text, app: None, needs_you: false });
+                working.push(menubar::Line { text, id: None, app: None, needs_you: false });
             }
         }
         state.lines.extend(working);
