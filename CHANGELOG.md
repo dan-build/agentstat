@@ -29,6 +29,11 @@ All notable changes to AgentStat are documented here. Format follows [Keep a Cha
   shadcn badge) until the turn ends; `AgentTelemetry` gains `looping`. The
   chart announces it to screen readers like "needs you".
 
+### Changed
+
+- The shadcn registry components require `@dan-build/agentstat@^0.12.0`:
+  the badge (and the roster, which uses it) reads `looping`.
+
 ### Desktop 0.8.0
 
 - **Jump to the session.** Clicking a notification, or an agent that needs
