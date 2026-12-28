@@ -24,7 +24,7 @@ for Claude Code and Codex, what the day has cost so far.
 <img src="https://raw.githubusercontent.com/dan-build/agentstat/main/docs/app.png" alt="AgentStat on a Mac with demo sessions from Claude Code, Codex, Cursor and Gemini CLI in one window. The menu bar says “1 needs you” and a notification says “web · needs you: needs your permission for shell”." width="100%">
 
 ```bash
-curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.7.0/install.sh | sh -s -- --app
+curl -fsSL https://github.com/dan-build/agentstat/releases/download/app-v0.8.0/install.sh | sh -s -- --app
 agentstat connect claude   # or codex, cursor, gemini, grok
 ```
 
