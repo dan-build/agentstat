@@ -1107,7 +1107,7 @@ impl AgentStatApp {
             (Some(x), Some(b)) => {
                 let (bx, bw) = (f32::from(b.origin.x), f32::from(b.size.width));
                 (x >= bx && x <= bx + bw && bw > 0.0)
-                    .then(|| span.now - span.window_ms + ((x - bx) / bw) as f64 * span.window_ms)
+                    .then_some(span.now - span.window_ms + ((x - bx) / bw) as f64 * span.window_ms)
             }
             _ => None,
         };

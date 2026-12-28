@@ -12,9 +12,11 @@
 //   agent_updated_stream_event (a handoff) → the next agent: the one handing
 //     off finishes; each agent after the first gets `<agentId>/<name>`
 //   the stream's end → finish (via `trackOpenAiAgentsRun`)
+//   function calls' arguments and outputs → the loop detector (`looping`)
 
 import type { AgentEvent } from './types';
 import type { AdapterOptions, EventSink } from './ai-sdk';
+import { loopWatch } from './loops';
 
 export type { AdapterOptions, EventSink };
 
@@ -25,7 +27,13 @@ export type OpenAiAgentsEvent = {
   data?: { type?: string; delta?: string };
   /** run_item_stream_event */
   name?: string;
-  item?: { rawItem?: { callId?: string; name?: string }; agent?: { name?: string } };
+  item?: {
+    /** tool_called: `arguments` as JSON text; tool_output: `output`. */
+    rawItem?: { callId?: string; name?: string; arguments?: string; output?: unknown };
+    /** tool_output: the tool's result. */
+    output?: unknown;
+    agent?: { name?: string };
+  };
   /** agent_updated_stream_event */
   agent?: { name?: string };
 };
@@ -36,6 +44,16 @@ export interface OpenAiAgentsOptions extends AdapterOptions {
 }
 
 const estimate = (text: string) => text.length / 4;
+
+/** A function call's arguments (JSON text) as a value. */
+function parseArgs(a: unknown): unknown {
+  if (typeof a !== 'string') return a;
+  try {
+    return JSON.parse(a) as unknown;
+  } catch {
+    return a;
+  }
+}
 
 /**
  * Returns a function to call with every event of a streamed run; it pushes
@@ -57,6 +75,9 @@ export function createOpenAiAgentsTap(
   let first: string | null = null;
   let current = root;
   const tools = new Map<string, string>();
+  // A function call's arguments, by call id.
+  const args = new Map<string, unknown>();
+  const loops = loopWatch(sink, options.loops !== false);
   // Hosted tools (web search, file search) report no output: closed when
   // the model responds again.
   const hosted: string[] = [];
@@ -107,15 +128,20 @@ export function createOpenAiAgentsTap(
     switch (e.name) {
       case 'tool_called': {
         const name = raw?.name ?? '';
-        if (raw?.callId) tools.set(raw.callId, name);
-        else hosted.push(name);
+        if (raw?.callId) {
+          tools.set(raw.callId, name);
+          args.set(raw.callId, parseArgs(raw.arguments));
+        } else hosted.push(name);
         push({ type: 'tool-start', name });
         break;
       }
       case 'tool_output': {
         const callId = raw?.callId ?? '';
-        push({ type: 'tool-end', name: tools.get(callId) ?? raw?.name ?? '' });
+        const name = tools.get(callId) ?? raw?.name ?? '';
+        push({ type: 'tool-end', name });
+        loops.call(current, { tool: name, input: args.get(callId), result: e.item?.output ?? raw?.output });
         tools.delete(callId);
+        args.delete(callId);
         break;
       }
       case 'tool_approval_requested': {
@@ -129,6 +155,8 @@ export function createOpenAiAgentsTap(
   // awaits approval).
   const end = () => {
     hosted.length = 0;
+    args.clear();
+    loops.reset();
     push({ type: 'finish' });
     if (awaiting !== null) askApproval(awaiting);
   };

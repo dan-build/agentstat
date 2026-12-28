@@ -512,7 +512,7 @@ const AgentStat = /*#__PURE__*/ forwardRef(function AgentStat(
       });
       for (const a of store.takeAttention(performance.now())) {
         L.onAttention?.(a.id, { reason: a.reason as AttentionReason, message: a.message, app: a.app, time: a.time });
-        if (a.reason === 'needs-you') {
+        if (a.reason === 'needs-you' || a.reason === 'looping') {
           const name = store.byId.get(a.id)?.name ?? a.id;
           setAnnouncement(`${name} ${a.message}.`);
         }

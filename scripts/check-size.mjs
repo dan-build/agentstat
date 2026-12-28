@@ -32,7 +32,11 @@ import { build } from 'esbuild';
 // → +100 B chart-only and detectors alone (0.9.2): the spike detector tells a
 // pause from the gaps between output reported in blocks or around tools, so a
 // looping Claude Code session is caught as a runaway.
-const BUDGETS = { 'dist/index.js': 27_000, 'dist/index.cjs': 27_400 };
+// → +100 B all exports / +100 B chart-only (0.12.0): an agent going in circles
+// (`looping` attention) shows "Going in circles" in the badge and roster until
+// its turn ends, and the chart announces it. The detector itself isn't here:
+// it ships in the adapters and `@dan-build/agentstat/loops`.
+const BUDGETS = { 'dist/index.js': 27_200, 'dist/index.cjs': 27_500 };
 // The standalone detectors (detectAnomalies) on their own.
 const TREESHAKE_BUDGET = 2_600; // +100 B in 0.9.2, see BUDGETS
 
@@ -68,14 +72,21 @@ for (const [file, budget] of Object.entries(BUDGETS)) {
 // carries the stream core (createAgentStream for server code).
 // langchain 2.2 → 2.5 KB and otel 2.5 KB: both bundle the shared run tracker
 // (src/core/runs.ts), incl. block output (`since`) and unreported tools.
+// 0.12.0: the loop detector (src/loops.ts, ~4.3 KB: command parsing that never
+// shows arguments, blanking of times/ids/durations, four patterns, bounded
+// hashing of any value: dates, maps, binary data, huge output) ships in
+// every adapter that sees tool inputs and results, on by default; an app
+// using several adapters bundles it once. OTel spans carry no tool input, so
+// it stays out of otel.
 const ADAPTER_BUDGETS = {
-  'dist/ai-sdk.js': 2_000,
+  'dist/ai-sdk.js': 6_400,
   'dist/ag-ui.js': 2_000,
-  'dist/langchain.js': 2_500,
+  'dist/langchain.js': 7_000,
   'dist/sse.js': 2_500,
   'dist/otel.js': 2_500,
-  'dist/claude-agent-sdk.js': 2_000,
-  'dist/openai-agents.js': 2_000,
+  'dist/claude-agent-sdk.js': 6_000,
+  'dist/openai-agents.js': 5_400,
+  'dist/loops.js': 4_600,
 };
 for (const [file, ADAPTER_BUDGET] of Object.entries(ADAPTER_BUDGETS)) {
   const out = await build({ entryPoints: [file], bundle: true, minify: true, write: false, format: 'esm', logLevel: 'silent' });
@@ -88,7 +99,7 @@ const entry = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 
 // What an app that renders the chart from a stream ships: the other exports
 // (telemetry hook and components) must tree-shake away.
-const CHART_ONLY_BUDGET = 23_700; // +200 B in 0.7.2, +400 B in 0.8.0, +100 B in 0.9.2, see BUDGETS
+const CHART_ONLY_BUDGET = 23_800; // +200 B in 0.7.2, +400 B in 0.8.0, +100 B in 0.9.2, +100 B in 0.12.0, see BUDGETS
 {
   const out = await build({
     stdin: { contents: `export { AgentStat, useAgentStream } from ${JSON.stringify(entry)};`, resolveDir: '.' },
@@ -116,7 +127,7 @@ report(shaken <= TREESHAKE_BUDGET, `tree-shaken detectAnomalies import: ${shaken
 
 // Internal members are renamed at build time (mangleProps /^_/). A public
 // name starting with "_" would be renamed in the code but not in the types.
-const dts = ['dist/index.d.ts', 'dist/ai-sdk.d.ts', 'dist/ag-ui.d.ts', 'dist/langchain.d.ts', 'dist/sse.d.ts', 'dist/otel.d.ts', 'dist/claude-agent-sdk.d.ts', 'dist/openai-agents.d.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+const dts = ['dist/index.d.ts', 'dist/ai-sdk.d.ts', 'dist/ag-ui.d.ts', 'dist/langchain.d.ts', 'dist/sse.d.ts', 'dist/otel.d.ts', 'dist/claude-agent-sdk.d.ts', 'dist/openai-agents.d.ts', 'dist/loops.d.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
 const underscored = dts.match(/\b_[A-Za-z]\w*/g) ?? [];
 report(underscored.length === 0, `dist/*.d.ts expose no _-prefixed names${underscored.length ? `: ${[...new Set(underscored)].join(', ')}` : ''}`);
 

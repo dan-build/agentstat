@@ -196,6 +196,8 @@ export class AgentStore {
   private _cost = new Map<string, number>();
   // Agents waiting on the person (a `needs-you` attention): since when, and why.
   readonly needs = new Map<string, { since: number; message: string; app?: string }>();
+  // Agents going in circles (a `looping` attention), until the turn ends.
+  readonly looping = new Map<string, { since: number; message: string; failed?: boolean }>();
   private _attention: { id: string; reason: string; message: string; app?: string; time: number }[] = [];
   // History the detectors need for the current config.
   private _detectorHistoryMs = DETECTOR_HISTORY_MS;
@@ -373,6 +375,7 @@ export class AgentStore {
     this._streams.delete(id);
     this._cost.delete(id);
     this.needs.delete(id);
+    this.looping.delete(id);
     this.calls.delete(id);
     this._sim.delete(id);
   }
@@ -513,6 +516,16 @@ export class AgentStore {
     // Anything the agent does after asking means it was answered.
     const asked = this.needs.get(id);
     if (asked && (typeof e.time === 'number' ? e.time : now) > asked.since) this.needs.delete(id);
+    // The turn that went in circles is over.
+    const circling = this.looping.get(id);
+    // (A `start` is each model request, within the turn: not the end of it,
+    // unless the last one failed with no finish: a stream that died.) A
+    // second of slack for clocks: the finish can come right after the alert.
+    if (circling && (typeof e.time === 'number' ? e.time : now) >= circling.since - 1_000) {
+      if (e.type === 'finish' || (e.type === 'start' && circling.failed)) this.looping.delete(id);
+      else if (e.type === 'error') circling.failed = true;
+      else circling.failed = false;
+    }
     let s = this._streams.get(id);
     if (!s) {
       s = { win: [], total: 0, t: -Infinity, arrived: now, lastSample: -Infinity, ttftFrom: null, ttft: null, lastTok: null, from: -Infinity, n: 0, itl: null, tools: [] };
@@ -942,11 +955,13 @@ export class AgentStore {
 
   /**
    * An agent waiting on the person (`needs-you`), until it does anything
-   * after `time` or is removed. Other reasons are notices, kept nowhere.
+   * after `time` or is removed; one going in circles (`looping`), until its
+   * turn finishes. Other reasons are notices, kept nowhere.
    */
   attention(id: string, reason: string, message: string, app: string | undefined, time: number): void {
     if (!this.byId.has(id)) return;
     if (reason === 'needs-you') this.needs.set(id, { since: time, message, ...(app ? { app } : {}) });
+    if (reason === 'looping') this.looping.set(id, { since: time, message });
     this._attention.push({ id, reason, message, ...(app ? { app } : {}), time });
     if (this._attention.length > 200) this._attention.splice(0, this._attention.length - 200);
   }

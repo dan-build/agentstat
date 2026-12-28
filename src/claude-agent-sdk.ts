@@ -17,9 +17,11 @@
 //     `parent_tool_use_id` are its own; its tool_result ends it
 //   result → finish (an error first if `is_error`), and its
 //     `total_cost_usd` as cost
+//   tool calls and their results → the loop detector (`looping` attention)
 
 import type { AgentEvent } from './types';
 import type { AdapterOptions, EventSink } from './ai-sdk';
+import { createLoopDetector, loopWatch } from './loops';
 
 export type { AdapterOptions, EventSink };
 
@@ -30,10 +32,19 @@ type Block = {
   thinking?: string;
   id?: string;
   name?: string;
-  input?: { subagent_type?: string; description?: string };
+  input?: { subagent_type?: string; description?: string; [key: string]: unknown };
   tool_use_id?: string;
   is_error?: boolean;
+  /** tool_result: text, or text blocks. */
+  content?: unknown;
 };
+
+/** A tool_result's content: its text when it's all text blocks (as text, the error is recognized); else as it is (images count). */
+function resultText(content: unknown): unknown {
+  if (!Array.isArray(content)) return content;
+  const texts = content.map((b) => (b && typeof b === 'object' && (b as { type?: unknown }).type === 'text' ? (b as { text?: unknown }).text : undefined));
+  return texts.every((t) => typeof t === 'string') ? texts.join('\n') : content;
+}
 
 /** A message from `query()` (only the fields AgentStat reads). */
 export type ClaudeAgentMessage = {
@@ -78,6 +89,8 @@ export function createClaudeAgentTap(
   const count = options.countTokens ?? estimate;
   // Tool name by tool_use id, and the subagents (by their Agent call's id).
   const tools = new Map<string, string>();
+  const inputs = new Map<string, unknown>();
+  const loops = loopWatch(sink, options.loops !== false);
   const subagents = new Set<string>();
   // Subagents started and not yet finished.
   const live = new Set<string>();
@@ -98,6 +111,9 @@ export function createClaudeAgentTap(
   };
   // The run is over: subagents still open end with it, then the run.
   const end = (error = false) => {
+    // The turn is over: what it repeated doesn't carry into the next.
+    loops.reset();
+    inputs.clear();
     for (const callId of Array.from(live)) finishChild(callId, false);
     if (error) push(root, { type: 'error' });
     push(root, { type: 'finish' });
@@ -110,6 +126,8 @@ export function createClaudeAgentTap(
       case 'system':
         if (m.subtype === 'init') {
           tools.clear();
+          inputs.clear();
+          loops.reset();
           subagents.clear();
           live.clear();
           streamed.clear();
@@ -137,6 +155,7 @@ export function createClaudeAgentTap(
           if (b.type !== 'tool_use' || !b.id) continue;
           const name = b.name ?? '';
           tools.set(b.id, name);
+          inputs.set(b.id, b.input);
           push(id, { type: 'tool-start', name });
           if (SUBAGENT_TOOLS.has(name)) {
             subagents.add(b.id);
@@ -155,7 +174,10 @@ export function createClaudeAgentTap(
           const name = tools.get(b.tool_use_id) ?? '';
           push(id, { type: 'tool-end', name, error: b.is_error === true });
           if (subagents.has(b.tool_use_id)) finishChild(b.tool_use_id, b.is_error === true);
+          // A subagent's whole run is one call: not something it repeats.
+          else loops.call(id, { tool: name, input: inputs.get(b.tool_use_id), result: resultText(b.content), error: b.is_error === true });
           tools.delete(b.tool_use_id);
+          inputs.delete(b.tool_use_id);
         }
         break;
       }
@@ -206,4 +228,92 @@ export async function* trackClaudeAgent<M extends ClaudeAgentMessage>(
     // Ended without a result: the stream stopped, or the loop broke out early.
     if (!finished && !threw) tap.end();
   }
+}
+
+/** A hook's input (only the fields AgentStat reads). */
+export type ClaudeHookInput = {
+  hook_event_name?: string;
+  session_id?: string;
+  agent_id?: string;
+  tool_name?: string;
+  tool_input?: unknown;
+  tool_response?: unknown;
+  error?: unknown;
+};
+
+/** What a hook callback returns (only the fields these hooks set). */
+export type ClaudeHookOutput = {
+  continue?: boolean;
+  stopReason?: string;
+  hookSpecificOutput?:
+    | { hookEventName: 'PostToolUse'; additionalContext: string }
+    | { hookEventName: 'PostToolUseFailure'; additionalContext: string };
+};
+
+type HookCallback = (input: ClaudeHookInput, toolUseId?: string, context?: unknown) => Promise<ClaudeHookOutput>;
+
+export interface LoopHooksOptions {
+  /**
+   * `nudge` (default): tell the agent, next to the tool result, that it's
+   * going in circles, so it can change course. `stop`: end the turn.
+   */
+  action?: 'nudge' | 'stop';
+  /** Called with what the agent repeated ("npm test failed the same way 3 times"). */
+  onLoop?: (message: string, input: ClaudeHookInput) => void;
+}
+
+/**
+ * Hooks for the Claude Agent SDK's `options.hooks` that catch the agent
+ * going in circles: the same failure 3 times, the same call and result over
+ * and over, an edit made and undone, 6 searches in a row that found nothing.
+ * By default the agent is told so next to the tool result; with
+ * `action: 'stop'` the turn ends. Each session (and subagent) is watched on
+ * its own, starting afresh with each prompt.
+ *
+ * ```ts
+ * for await (const m of query({ prompt, options: { hooks: loopHooks({ onLoop: console.warn }) } })) { … }
+ * ```
+ *
+ * With hooks of your own, add these to the same events' lists.
+ */
+export function loopHooks(options: LoopHooksOptions = {}): Record<
+  'PostToolUse' | 'PostToolUseFailure' | 'UserPromptSubmit',
+  { hooks: HookCallback[] }[]
+> {
+  const by = new Map<string, ReturnType<typeof createLoopDetector>>();
+  const keyOf = (i: ClaudeHookInput) => `${i?.session_id ?? ''}/${i?.agent_id ?? ''}`;
+  const observe = async (i: ClaudeHookInput): Promise<ClaudeHookOutput> => {
+    const error = i?.hook_event_name === 'PostToolUseFailure';
+    const tool = typeof i?.tool_name === 'string' ? i.tool_name : '';
+    if (!tool || tool === 'Agent' || tool === 'Task') return {};
+    const key = keyOf(i);
+    let loops = by.get(key);
+    if (!loops) {
+      // Sessions come and go: keep the most recent few hundred.
+      if (by.size >= 256) by.delete(by.keys().next().value as string);
+      by.set(key, (loops = createLoopDetector()));
+    }
+    const result = error ? (i.error instanceof Error ? i.error.message : i.error) : i.tool_response;
+    const message = loops.observe({ tool, input: i.tool_input, result, error });
+    if (message === null) return {};
+    options.onLoop?.(message, i);
+    if (options.action === 'stop') return { continue: false, stopReason: `Stopped: ${message}.` };
+    const additionalContext = `You seem to be going in circles: ${message}. Try a different approach, or stop and ask the user.`;
+    return {
+      hookSpecificOutput: error
+        ? { hookEventName: 'PostToolUseFailure', additionalContext }
+        : { hookEventName: 'PostToolUse', additionalContext },
+    };
+  };
+  // A new prompt: the person stepped in, so what came before doesn't count.
+  const prompt = async (i: ClaudeHookInput): Promise<ClaudeHookOutput> => {
+    const session = `${i?.session_id ?? ''}/`;
+    for (const k of Array.from(by.keys())) if (k.startsWith(session)) by.delete(k);
+    return {};
+  };
+  return {
+    PostToolUse: [{ hooks: [observe] }],
+    PostToolUseFailure: [{ hooks: [observe] }],
+    UserPromptSubmit: [{ hooks: [prompt] }],
+  };
 }

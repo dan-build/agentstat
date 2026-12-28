@@ -670,6 +670,32 @@ mod tests {
         }
     }
 
+    /// The cases the npm package's detector runs too (tests/loops.test.ts):
+    /// both must say the same thing.
+    #[test]
+    fn shared_cases() {
+        let all: Value = serde_json::from_str(include_str!("../../../fixtures/loops/cases.json")).unwrap();
+        let cases = all["cases"].as_array().unwrap();
+        assert!(cases.len() >= 10);
+        for c in cases {
+            let mut l = Loops::default();
+            for call in c["calls"].as_array().unwrap() {
+                if call["reset"] == json!(true) {
+                    l.reset();
+                    continue;
+                }
+                let said = l.observe(
+                    call["tool"].as_str().unwrap(),
+                    &call["input"],
+                    call.get("result"),
+                    call["error"] == json!(true),
+                    call["time"].as_f64().unwrap(),
+                );
+                assert_eq!(said.as_deref(), call["said"].as_str(), "case {}", c["name"]);
+            }
+        }
+    }
+
     #[test]
     fn long_runs_stay_fast() {
         let start = std::time::Instant::now();

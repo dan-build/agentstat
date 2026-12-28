@@ -1,0 +1,934 @@
+{
+ "about": "Loop detector cases shared by src/loops.ts and desktop/daemon/src/loops.rs: each call's `said` is what observe() must return.",
+ "cases": [
+  {
+   "name": "same-failure",
+   "why": "The same failure 3 times whatever came between; told once.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cd app && npm test",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "FAIL src/sum.test.ts > adds\nexpected 3, got 4\nDuration 2.31s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "/a/sum.ts",
+      "old_string": "a",
+      "new_string": "b"
+     },
+     "time": 10000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cd app && npm test",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "FAIL src/sum.test.ts > adds\nexpected 3, got 4\nDuration 1.9s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 40000,
+     "said": null
+    },
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "/a/sum.ts",
+      "old_string": "c",
+      "new_string": "d"
+     },
+     "time": 50000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cd app && npm test",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "FAIL src/sum.test.ts > adds\nexpected 3, got 4\nDuration 2.31s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 80000,
+     "said": "npm test failed the same way 3 times"
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cd app && npm test",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "FAIL src/sum.test.ts > adds\nexpected 3, got 4\nDuration 2.31s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 90000,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "same-failure-varied-command",
+   "why": "Varying the command doesn't hide the same error.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm install",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-padd",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm install --force",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-padd",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 5000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "rm -rf node_modules && npm install --legacy-peer-deps",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-padd",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 9000,
+     "said": "npm install failed the same way 3 times"
+    }
+   ]
+  },
+  {
+   "name": "progress",
+   "why": "Fewer failures each time is progress.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "pytest",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "5 failed",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "pytest",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "3 failed",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 30000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "pytest",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "1 failed",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 60000,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "cycle",
+   "why": "Read, check, read, check: nothing new. Each repeated call is told once.",
+   "calls": [
+    {
+     "tool": "Read",
+     "input": {
+      "file_path": "/repo/src/lib.rs"
+     },
+     "result": {
+      "type": "text",
+      "file": {
+       "content": "fn main() {}"
+      }
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cargo check",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "error[E0308]: mismatched types",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 5000,
+     "said": null
+    },
+    {
+     "tool": "Read",
+     "input": {
+      "file_path": "/repo/src/lib.rs"
+     },
+     "result": {
+      "type": "text",
+      "file": {
+       "content": "fn main() {}"
+      }
+     },
+     "time": 20000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cargo check",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "error[E0308]: mismatched types",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 25000,
+     "said": null
+    },
+    {
+     "tool": "Read",
+     "input": {
+      "file_path": "/repo/src/lib.rs"
+     },
+     "result": {
+      "type": "text",
+      "file": {
+       "content": "fn main() {}"
+      }
+     },
+     "time": 40000,
+     "said": "repeated lib.rs 3 times, same result each time"
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cargo check",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "error[E0308]: mismatched types",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 45000,
+     "said": "repeated cargo check 3 times, same result each time"
+    }
+   ]
+  },
+  {
+   "name": "repeat-with-new-work",
+   "why": "A repeat with new work in between isn't a cycle.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git status",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "nothing to commit",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git log -0",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "log 0",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 1,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git status",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "nothing to commit",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 30000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git log -1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "log 1",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 30001,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git status",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "nothing to commit",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 60000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git log -2",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "log 2",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 60001,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git status",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "nothing to commit",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 90000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "git log -3",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "log 3",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 90001,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "back-and-forth",
+   "why": "An edit made, undone and made again.",
+   "calls": [
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "/a/config.ts",
+      "old_string": "port: 3000",
+      "new_string": "port: 8080"
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "/a/config.ts",
+      "old_string": "port: 8080",
+      "new_string": "port: 3000"
+     },
+     "time": 9000,
+     "said": null
+    },
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "/a/config.ts",
+      "old_string": "port: 3000",
+      "new_string": "port: 8080"
+     },
+     "time": 18000,
+     "said": "made and undid the same edit in config.ts 3 times"
+    }
+   ]
+  },
+  {
+   "name": "waiting",
+   "why": "Polling on purpose isn't looping.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "sleep 30 && gh run view 1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "in_progress",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "sleep 30 && gh run view 1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "in_progress",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 1,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "sleep 30 && gh run view 1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "in_progress",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 2,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "sleep 30 && gh run view 1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "in_progress",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 3,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "sleep 30 && gh run view 1",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "in_progress",
+      "stderr": "",
+      "interrupted": false
+     },
+     "time": 4,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "window-and-reset",
+   "why": "Calls older than the window, and a new turn, start over.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "make",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "boom",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "make",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "boom",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 1,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "make",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "boom",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 600002,
+     "said": null
+    },
+    {
+     "reset": true
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "make",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "boom",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 600003,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "searching-in-vain",
+   "why": "Told once.",
+   "calls": [
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p0"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p1"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 1,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p2"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 2,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p3"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 3,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p4"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 4,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p5"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 5,
+     "said": "searched 6 times in a row and found nothing"
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p6"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 6,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p7"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 7,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p8"
+     },
+     "result": {
+      "mode": "files_with_matches",
+      "filenames": [],
+      "numFiles": 0
+     },
+     "time": 8,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "content-matches-count",
+   "why": "Grep's content mode found lines.",
+   "calls": [
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p0"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p1"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 1,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p2"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 2,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p3"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 3,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p4"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 4,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p5"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 5,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p6"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 6,
+     "said": null
+    },
+    {
+     "tool": "Grep",
+     "input": {
+      "pattern": "p7"
+     },
+     "result": {
+      "mode": "content",
+      "numFiles": 0,
+      "content": "a.rs:1:foo",
+      "numLines": 1
+     },
+     "time": 7,
+     "said": null
+    }
+   ]
+  },
+  {
+   "name": "codex-shell",
+   "why": "Codex sends the command as words; durations differ.",
+   "calls": [
+    {
+     "tool": "exec_command",
+     "input": {
+      "cmd": [
+       "bash",
+       "-lc",
+       "cd /x && cargo test --all"
+      ]
+     },
+     "result": {
+      "stdout": "test result: FAILED. 3 passed; 1 failed; finished in 0.52s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "exec_command",
+     "input": {
+      "cmd": [
+       "bash",
+       "-lc",
+       "cd /x && cargo test --all"
+      ]
+     },
+     "result": {
+      "stdout": "test result: FAILED. 3 passed; 1 failed; finished in 0.52s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 1000,
+     "said": null
+    },
+    {
+     "tool": "exec_command",
+     "input": {
+      "cmd": [
+       "bash",
+       "-lc",
+       "cd /x && cargo test --all"
+      ]
+     },
+     "result": {
+      "stdout": "test result: FAILED. 3 passed; 1 failed; finished in 0.52s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 2000,
+     "said": "cargo test failed the same way 3 times"
+    }
+   ]
+  },
+  {
+   "name": "ids-and-times-blanked",
+   "why": "Request ids, timestamps and durations don't make a failure new.",
+   "calls": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "curl -s https://api.example.com/v1/items",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "[request-id req_3bb81e3c29b6] 2026-12-01T10:17:30Z upstream timed out after 1.5s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 0,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "curl -s https://api.example.com/v1/items",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "[request-id req_9a1f00c2e7d4] 2026-12-02T10:17:31Z upstream timed out after 2.5s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 1000,
+     "said": null
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "curl -s https://api.example.com/v1/items",
+      "description": "run it"
+     },
+     "result": {
+      "stdout": "[request-id req_77e0b1a9c3f2] 2026-12-03T10:17:32Z upstream timed out after 3.5s",
+      "stderr": "",
+      "interrupted": false
+     },
+     "error": true,
+     "time": 2000,
+     "said": "curl failed the same way 3 times"
+    }
+   ]
+  }
+ ]
+}

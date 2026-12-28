@@ -1,6 +1,6 @@
 {
   "name": "@dan-build/agentstat",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Live telemetry for LLM agents in React — token rate, progress, status, health and stall/spike/thrash detection on one canvas.",
   "author": "dan-build",
   "license": "MIT",
@@ -89,6 +89,16 @@
         "default": "./dist/openai-agents.cjs"
       }
     },
+    "./loops": {
+      "import": {
+        "types": "./dist/loops.d.ts",
+        "default": "./dist/loops.js"
+      },
+      "require": {
+        "types": "./dist/loops.d.cts",
+        "default": "./dist/loops.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -113,6 +123,9 @@
       ],
       "openai-agents": [
         "./dist/openai-agents.d.ts"
+      ],
+      "loops": [
+        "./dist/loops.d.ts"
       ]
     }
   },
