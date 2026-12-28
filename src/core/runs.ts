@@ -5,6 +5,7 @@
 
 import type { AgentEvent } from '../types';
 import type { EventSink } from '../ai-sdk';
+import type { loopWatch } from '../loops';
 
 /** What is known about a run when its agent is chosen. */
 export type RunInfo = {
@@ -12,6 +13,8 @@ export type RunInfo = {
   name?: string;
   metadata?: Record<string, unknown>;
   tags?: string[];
+  /** A tool run's input (for the loop detector). */
+  input?: unknown;
 };
 
 /** What a finished model run reported. */
@@ -40,10 +43,15 @@ export interface RunMapperOptions {
    * or, if nothing follows within this many ms, it's done. 0 = off.
    */
   toolsOutsideMs?: number;
+  /**
+   * Watches tool calls for loops (`looping` attention): `loopWatch(sink)`.
+   * Passed in, so adapters whose tools carry no input don't bundle it.
+   */
+  loops?: ReturnType<typeof loopWatch>;
 }
 
 type Kind = 'model' | 'tool' | 'chain';
-type Run = { kind: Kind; root: string; agent?: string; name: string; streamed: boolean };
+type Run = { kind: Kind; root: string; agent?: string; name: string; streamed: boolean; input?: unknown };
 
 /**
  * An agent starts when its first model or tool run opens. When its last one
@@ -56,6 +64,7 @@ type Run = { kind: Kind; root: string; agent?: string; name: string; streamed: b
  */
 export function createRunMapper(sink: EventSink, options: RunMapperOptions) {
   const { pick, count, implicitRoot, report, toolsOutsideMs = 0 } = options;
+  const { loops } = options;
   const runs = new Map<string, Run>();
   // Open model/tool runs per agent; agents not finished; agents per root.
   const open = new Map<string, number>();
@@ -87,7 +96,11 @@ export function createRunMapper(sink: EventSink, options: RunMapperOptions) {
   };
 
   const send = (id: string, e: AgentEvent, t?: number) => {
-    if (e.type === 'finish') busy.delete(id);
+    if (e.type === 'finish') {
+      busy.delete(id);
+      // The turn is over: what it repeated doesn't carry into the next.
+      loops?.reset(id);
+    }
     else busy.add(id);
     if (e.type === 'error') failed.add(id);
     if (e.type === 'start') failed.delete(id);
@@ -114,7 +127,7 @@ export function createRunMapper(sink: EventSink, options: RunMapperOptions) {
     }
     // Starting a new turn (not already working): see handover below.
     const fresh = !!agent && !busy.has(agent);
-    const r: Run = { kind, root, agent, name: run.name ?? '', streamed: false };
+    const r: Run = { kind, root, agent, name: run.name ?? '', streamed: false, input: run.input };
     runs.set(runId, r);
     // Another agent starting a new turn in the invocation: agents that
     // handed over and didn't continue are done (agents working in parallel
@@ -234,10 +247,25 @@ export function createRunMapper(sink: EventSink, options: RunMapperOptions) {
       const r = begin(runId, parentRunId, 'tool', run, t);
       if (r?.agent) emit(r.agent, { type: 'tool-start', name: r.name }, t);
     },
-    toolEnd(runId: string, error: boolean, t?: number) {
+    /** A tool run ended; `result` (its output or error text) feeds the loop detector. */
+    toolEnd(runId: string, error: boolean, t?: number, result?: unknown) {
       const r = runs.get(runId);
       if (!r) return;
-      if (r.agent) emit(r.agent, { type: 'tool-end', name: r.name, error }, t);
+      if (r.agent) {
+        emit(r.agent, { type: 'tool-end', name: r.name, error }, t);
+        if (loops && (r.input !== undefined || result !== undefined)) {
+          const agent = r.agent;
+          const watch = () => loops.call(agent, { tool: r.name, input: r.input, result, error });
+          if (!report) watch();
+          else {
+            try {
+              watch();
+            } catch (err) {
+              report(err);
+            }
+          }
+        }
+      }
       // Nothing else open: the agent's next model call continues it; another
       // agent starting (a supervisor handed off) finishes it.
       const idle = close(runId, r);

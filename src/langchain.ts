@@ -6,6 +6,7 @@
 
 import type { AdapterOptions, EventSink } from './ai-sdk';
 import { createRunMapper, type ModelOutput } from './core/runs';
+import { loopWatch } from './loops';
 
 export type { AdapterOptions, EventSink };
 
@@ -112,7 +113,44 @@ const modelOutput = (output: unknown): ModelOutput => ({
 });
 
 const createMapper = (sink: EventSink, options: LangChainOptions, implicitRoot: boolean, report?: (err: unknown) => void) =>
-  createRunMapper(sink, { pick: options.agentId, count: options.countTokens ?? estimate, implicitRoot, report });
+  createRunMapper(sink, {
+    pick: options.agentId,
+    count: options.countTokens ?? estimate,
+    implicitRoot,
+    report,
+    loops: options.loops === false ? undefined : loopWatch(sink),
+  });
+
+/** A tool's input as LangChain reports it (callbacks pass a JSON string). */
+function toolInput(input: unknown): unknown {
+  if (typeof input !== 'string') return input;
+  try {
+    return JSON.parse(input) as unknown;
+  } catch {
+    return input;
+  }
+}
+
+/** A ToolMessage that says the tool failed (`status: 'error'`: LangGraph's ToolNode catches tool errors). */
+function failedResult(output: unknown): boolean {
+  if (!output || typeof output !== 'object') return false;
+  const o = output as Record<string, unknown>;
+  const kwargs = (o.kwargs && typeof o.kwargs === 'object' ? o.kwargs : o) as Record<string, unknown>;
+  return kwargs.status === 'error';
+}
+
+/**
+ * A tool's result for the loop detector: a ToolMessage's content (and
+ * status), not its ids, which differ on every call.
+ */
+function toolResult(output: unknown): unknown {
+  if (output instanceof Error) return output.message;
+  if (!output || typeof output !== 'object' || Array.isArray(output)) return output;
+  const o = output as Record<string, unknown>;
+  const kwargs = (o.kwargs && typeof o.kwargs === 'object' ? o.kwargs : o) as Record<string, unknown>;
+  if ('content' in kwargs) return { content: kwargs.content, status: kwargs.status };
+  return output;
+}
 
 const nameOf = (serialized: unknown, runName?: string): string | undefined => {
   if (runName) return runName;
@@ -235,14 +273,15 @@ export function createLangChainCallbacks(sink: EventSink, options: LangChainOpti
     handleLLMError(err, runId) {
       m.modelEnd(runId, undefined, !aborted(err));
     },
-    handleToolStart(tool, _input, runId, parentRunId, tags, metadata, runName) {
-      m.toolStart(runId, parentRunId, run(tool, metadata, tags, runName));
+    handleToolStart(tool, input, runId, parentRunId, tags, metadata, runName) {
+      m.toolStart(runId, parentRunId, { ...run(tool, metadata, tags, runName), input: toolInput(input) });
     },
-    handleToolEnd(_output, runId) {
-      m.toolEnd(runId, false);
+    handleToolEnd(output, runId) {
+      m.toolEnd(runId, failedResult(output), undefined, toolResult(output));
     },
     handleToolError(err, runId) {
-      m.toolEnd(runId, !aborted(err));
+      const failed = !aborted(err);
+      m.toolEnd(runId, failed, undefined, failed ? toolResult(err) : undefined);
     },
   };
 }
@@ -254,7 +293,7 @@ export type LangChainStreamEvent = {
   name?: string;
   metadata?: Record<string, unknown>;
   tags?: string[];
-  data?: { chunk?: unknown; output?: unknown };
+  data?: { chunk?: unknown; input?: unknown; output?: unknown; error?: unknown };
 };
 
 /** A tap for one `streamEvents` call; `end()` closes what it left open. */
@@ -289,12 +328,14 @@ export function createLangChainTap(sink: EventSink, options: LangChainOptions): 
         m.modelEnd(e.run_id, modelOutput(e.data?.output));
         break;
       case 'on_tool_start':
-        m.toolStart(e.run_id, undefined, run);
+        m.toolStart(e.run_id, undefined, { ...run, input: toolInput(e.data?.input) });
         break;
       case 'on_tool_end':
-      case 'on_tool_error':
-        m.toolEnd(e.run_id, e.event === 'on_tool_error');
+      case 'on_tool_error': {
+        const error = e.event === 'on_tool_error' || failedResult(e.data?.output);
+        m.toolEnd(e.run_id, error, undefined, toolResult(e.event === 'on_tool_error' ? e.data?.error : e.data?.output));
         break;
+      }
       default:
         if (e.event.endsWith('_start')) m.chainStart(e.run_id);
         else if (e.event.endsWith('_end')) m.chainEnd(e.run_id, false);

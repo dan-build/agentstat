@@ -43,6 +43,12 @@ export type AgentTelemetry = {
    */
   needsYou: { message: string; sinceMs: number; app?: string } | null;
   /**
+   * Going in circles (a `looping` attention) until its turn finishes: what
+   * it repeated ("npm test failed the same way 3 times"), and for how long
+   * (ms). null otherwise.
+   */
+  looping?: { message: string; sinceMs: number } | null;
+  /**
    * Status history within `historySeconds`, oldest first: each status and
    * how long ago it began and ended (ms; end 0 = now).
    */
@@ -136,6 +142,10 @@ export function useAgentTelemetry(source: AgentSource | undefined, options: Tele
             needsYou: (() => {
               const n = store.needs.get(r.id);
               return n ? { message: n.message, sinceMs: Math.max(0, now - n.since), ...(n.app ? { app: n.app } : {}) } : null;
+            })(),
+            looping: (() => {
+              const l = store.looping.get(r.id);
+              return l ? { message: l.message, sinceMs: Math.max(0, now - l.since) } : null;
             })(),
             history: changes
               .map((c, i) => ({
@@ -251,7 +261,7 @@ const formatSpan = (ms: number) => {
 const toneOf = (a: AgentTelemetry): 'warning' | 'critical' | undefined =>
   a.anomalies.some((x) => x.severity === 'critical') || a.status === 'hallucinating'
     ? 'critical'
-    : a.anomalies.length || a.status === 'stuck' || a.needsYou
+    : a.anomalies.length || a.status === 'stuck' || a.needsYou || a.looping
       ? 'warning'
       : undefined;
 
@@ -265,6 +275,17 @@ function BadgeBody({ agent }: { agent: AgentTelemetry }) {
         <span className="agentstat-sr">({agent.needsYou.message})</span>
         <span aria-hidden="true">·</span>
         <span className="agentstat-n">{formatSpan(agent.needsYou.sinceMs)}</span>
+      </>
+    );
+  }
+  if (agent.looping) {
+    return (
+      <>
+        <StatusIcon status="stuck" />
+        <span title={agent.looping.message}>Going in circles</span>
+        <span className="agentstat-sr">({agent.looping.message})</span>
+        <span aria-hidden="true">·</span>
+        <span className="agentstat-n">{formatSpan(agent.looping.sinceMs)}</span>
       </>
     );
   }

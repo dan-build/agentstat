@@ -2,9 +2,34 @@
 
 All notable changes to AgentStat are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.12.0] — 2026-12-27
 
 ### Added
+
+- **Going in circles, in your own agents.** The AI SDK, Claude Agent SDK,
+  OpenAI Agents SDK and LangChain adapters watch each finished tool call
+  (its input and result) and send a `looping` attention when an agent repeats
+  itself with nothing to show for it: the same failure 3 times, the same call
+  and result over and over, an edit made and undone, 6 searches in a row that
+  found nothing. It's the detector the AgentStat service runs for coding
+  agents, ported to TypeScript; both run the same cases
+  (`fixtures/loops/cases.json`). Your own lookup tools count as searches by
+  name (search, find, lookup; not ones that write) when they return an empty
+  list. On by default; `loops: false` turns it off. The detector keeps only
+  hashes of the calls, and ignores any older than 10 minutes.
+- **`stopWhenLooping()`** (`@dan-build/agentstat/ai-sdk`): a `stopWhen`
+  condition that ends a `generateText` / `streamText` tool loop when the
+  agent goes in circles.
+- **`loopHooks()`** (`@dan-build/agentstat/claude-agent-sdk`): hooks that
+  tell the agent it's going in circles, next to the tool result, or end the
+  turn (`action: 'stop'`).
+- **`@dan-build/agentstat/loops`**: `createLoopDetector()` on its own, with no
+  dependencies, for any agent loop.
+- **"Going in circles"** in `AgentStatusBadge` and `AgentRoster` (and the
+  shadcn badge) until the turn ends; `AgentTelemetry` gains `looping`. The
+  chart announces it to screen readers like "needs you".
+
+### Desktop 0.8.0
 
 - **Jump to the session.** Clicking a notification, or an agent that needs
   you in the menu bar, brings forward that session's own tab in iTerm or

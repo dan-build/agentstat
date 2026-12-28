@@ -63,11 +63,24 @@ const AG_UI = '../dist/ag-ui.js';
 const LANGCHAIN = '../dist/langchain.js';
 const SSE = '../dist/sse.js';
 const OTEL = '../dist/otel.js';
+const LOOPS = '../dist/loops.js';
 const aiSdk: typeof import('../src/ai-sdk') | null = await import(/* @vite-ignore */ AI_SDK).catch(() => null);
 const agUi: typeof import('../src/ag-ui') | null = await import(/* @vite-ignore */ AG_UI).catch(() => null);
 const langchain: typeof import('../src/langchain') | null = await import(/* @vite-ignore */ LANGCHAIN).catch(() => null);
 const sse: typeof import('../src/sse') | null = await import(/* @vite-ignore */ SSE).catch(() => null);
 const otel: typeof import('../src/otel') | null = await import(/* @vite-ignore */ OTEL).catch(() => null);
+const loops: typeof import('../src/loops') | null = await import(/* @vite-ignore */ LOOPS).catch(() => null);
+
+describe.skipIf(!loops)('built loop detector', () => {
+  it('catches the same failure 3 times, with no React import', async () => {
+    const FS = 'node:fs';
+    const { readFileSync } = (await import(/* @vite-ignore */ FS)) as { readFileSync(p: string, e: string): string };
+    expect(readFileSync('dist/loops.js', 'utf8')).not.toMatch(/react/);
+    const d = loops!.createLoopDetector();
+    const call = { tool: 'Bash', input: { command: 'npm test' }, result: 'FAIL sum.test.ts expected 3, got 4', error: true };
+    expect([0, 1, 2].map((time) => d.observe({ ...call, time }))).toEqual([null, null, 'npm test failed the same way 3 times']);
+  });
+});
 
 describe.skipIf(!otel)('built OpenTelemetry processor', () => {
   it('maps a GenAI span', () => {

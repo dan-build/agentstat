@@ -48,6 +48,45 @@ describe('attention', () => {
     expect(agents.map((x) => x.id)).toEqual(['a']);
   });
 
+  it('shows an agent going in circles until its turn finishes', async () => {
+    const s = createAgentStream();
+    let agents: AgentTelemetry[] = [];
+    render(<Probe source={s} onValue={(a) => (agents = a)} />);
+    act(() => {
+      s.push('a', { type: 'start' });
+      s.push('a', { type: 'tool-end', name: 'Bash', error: true });
+      s.attention('a', { reason: 'looping', message: 'npm test failed the same way 3 times' });
+    });
+    await tick(2_000);
+    expect(agents[0].looping).toMatchObject({ message: 'npm test failed the same way 3 times' });
+    // The next model request is the same turn.
+    act(() => s.push('a', { type: 'start' }));
+    await tick(600);
+    expect(agents[0].looping).not.toBeNull();
+    const badge = render(<AgentStatusBadge agent={agents[0]} />);
+    expect(badge.container.textContent).toContain('Going in circles');
+    expect(badge.container.querySelector('[data-tone="warning"]')).not.toBeNull();
+    act(() => s.push('a', { type: 'finish' }));
+    await tick(600);
+    expect(agents[0].looping).toBeNull();
+  });
+
+  it('clears going in circles when a stream that died starts again', async () => {
+    const s = createAgentStream();
+    let agents: AgentTelemetry[] = [];
+    render(<Probe source={s} onValue={(a) => (agents = a)} />);
+    act(() => {
+      s.push('a', { type: 'start' });
+      s.attention('a', { reason: 'looping', message: 'repeated getStatus 3 times, same result each time' });
+      s.push('a', { type: 'error' });
+    });
+    await tick(600);
+    expect(agents[0].looping).not.toBeNull();
+    act(() => s.push('a', { type: 'start' }));
+    await tick(600);
+    expect(agents[0].looping).toBeNull();
+  });
+
   it('does not call back for old attention replayed on connect', async () => {
     const s = createAgentStream();
     s.push('a', { type: 'start' });

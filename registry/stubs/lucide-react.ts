@@ -7,4 +7,5 @@ export declare const CircleCheck: LucideIcon;
 export declare const CirclePause: LucideIcon;
 export declare const Hourglass: LucideIcon;
 export declare const OctagonAlert: LucideIcon;
+export declare const Repeat: LucideIcon;
 export declare const TriangleAlert: LucideIcon;

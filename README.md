@@ -397,6 +397,57 @@ More integrations — LangChain, WebSocket/SSE, MCP — are in the
 
 ---
 
+### When an agent goes in circles
+
+The adapters above (AI SDK, Claude Agent SDK, OpenAI Agents SDK, LangChain)
+also watch each finished tool call, with its input and result, and send a
+`looping` attention when an agent keeps repeating itself with nothing to show
+for it: the same failure 3 times, the same call and result over and over, an
+edit made and undone, or 6 searches in a row that found nothing (a tool whose
+name has search, find or lookup in it, and nothing like insert, update or
+replace, counts when it returns an empty list). The OpenAI Agents SDK doesn't
+mark a failed tool call, so there a failure only counts when the call repeats
+too. It's the same detector the Mac app runs for coding agents, and both
+are tested on the same cases. `onAttention` gets it ("query failed the same
+way 3 times"), and the badge and roster show **Going in circles** until that
+turn ends. Pass `loops: false` to an adapter to turn it off. The detector
+keeps only hashes of the calls, in memory, and ignores any older than 10
+minutes; an adapter holds a call's input until its result arrives.
+
+To stop the agent instead of only telling you, the AI SDK takes a stop
+condition:
+
+```ts
+import { stopWhenLooping } from '@dan-build/agentstat/ai-sdk';
+
+await generateText({
+  model, tools, prompt,
+  stopWhen: [stepCountIs(25), stopWhenLooping({ onLoop: (why) => console.warn(why) })],
+});
+```
+
+The Claude Agent SDK takes hooks. By default the agent is told next to the
+tool result that it's going in circles, so it can change course;
+`action: 'stop'` ends the turn:
+
+```ts
+import { loopHooks } from '@dan-build/agentstat/claude-agent-sdk';
+
+query({ prompt, options: { hooks: loopHooks({ onLoop: (why) => console.warn(why) }) } });
+```
+
+Anywhere else, feed the detector yourself. It has no dependencies and runs on
+a server:
+
+```ts
+import { createLoopDetector } from '@dan-build/agentstat/loops';
+
+const loops = createLoopDetector();           // one per agent
+const why = loops.observe({ tool: 'runTests', input, result, error: true });
+if (why) stream.attention('coder', { reason: 'looping', message: why });
+loops.reset();                                // when a new turn starts
+```
+
 ### Without the chart
 
 `useAgentTelemetry(source)` runs the same event handling and anomaly
@@ -411,7 +462,7 @@ const agents = useAgentTelemetry(stream);
 
 <AnomalyBanner agents={agents} />                 {/* "Coder: stalled 12s while active" */}
 <AgentRoster agents={agents} />                   {/* status, rate, tokens, health (and cost) per agent */}
-<AgentStatusBadge agent={agents[0]} />            {/* "Waiting · bash · 12s", or "Needs you · 40s" */}
+<AgentStatusBadge agent={agents[0]} />            {/* "Waiting · bash · 12s", "Needs you · 40s", "Going in circles · 1m 05s" */}
 <AgentTimeline agent={agents[0]} />               {/* status over the last 5 minutes */}
 ```
 
